@@ -1,6 +1,16 @@
 using Himmelbar.Components;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
+using Himmelbar.DB;
+
+
+string connectionstring = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "DB", "HimmelbarDB.db");
+connectionstring = System.IO.Path.GetFullPath(connectionstring);
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IDbFactory>(new SQLiteDatabaseFactory(connectionstring));
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
