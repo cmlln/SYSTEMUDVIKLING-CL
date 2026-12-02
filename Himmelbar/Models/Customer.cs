@@ -15,6 +15,7 @@ namespace Himmelbar.Models
         [Required]
         public string Username { get; set; }
         [Required]
+        [Range(8, 10, ErrorMessage = "Kredit info skal være mellem 8 og 10")]
         public int Creditinfo { get; set; }
     }
 }
