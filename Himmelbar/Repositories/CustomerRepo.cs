@@ -15,7 +15,49 @@ public class CustomerRepo
         this.dbFactory = dbFactory;
     }
 
+    /// <summary>
+    /// CRUD: create af customer i db.
+    /// </summary>
+    public void CreateUser(Customer customer)
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+        using IDbCommand command = connection.CreateCommand();
 
+        command.CommandText = @"INSERT INTO Customer(Name, Birthdate, Password, Username, Creditinfo) Values (@Name, @Birthdate, @Password, @Username, @Creditinfo)";
+
+        IDbDataParameter nameParameter = command.CreateParameter();
+        nameParameter.ParameterName = "@Name";
+        nameParameter.DbType = DbType.String;
+        nameParameter.Value = customer.Name;
+        command.Parameters.Add(nameParameter);
+
+        IDbDataParameter birhtdateParameter = command.CreateParameter();
+        birhtdateParameter.ParameterName = "@Birthdate";
+        birhtdateParameter.DbType = DbType.String;
+        birhtdateParameter.Value = customer.Birthdate;
+        command.Parameters.Add(birhtdateParameter);
+
+        IDbDataParameter passwordParameter = command.CreateParameter();
+        passwordParameter.ParameterName = "@Password";
+        passwordParameter.DbType = DbType.String;
+        passwordParameter.Value = customer.Password;
+        command.Parameters.Add(passwordParameter);       
+
+        IDbDataParameter usernameParameter = command.CreateParameter();
+        usernameParameter.ParameterName = "@Username";
+        usernameParameter.DbType = DbType.String;
+        usernameParameter.Value = customer.Username;
+        command.Parameters.Add(usernameParameter);
+
+        IDbDataParameter creditinfoParameter = command.CreateParameter();
+        creditinfoParameter.ParameterName = "@Creditinfo";
+        creditinfoParameter.DbType = DbType.String;
+        creditinfoParameter.Value = customer.Creditinfo;
+        command.Parameters.Add(creditinfoParameter);
+
+        command.ExecuteNonQuery();
+    }
 
     /// <summary>
     /// CRUD: read af customer i db.
