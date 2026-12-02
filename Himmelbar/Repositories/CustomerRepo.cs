@@ -102,5 +102,54 @@ public class CustomerRepo
         return customers;
     }
 
+    /// <summary>
+    /// CRUD: update af customer i db.
+    /// </summary>
+    public void UpdateCustomer(int customerId, string name, DateOnly birthdate, string password, string username, int creditinfo)
+    {
 
-}
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText = @"UPDATE Customer SET Name = @Name, Birthdate = @Birthdate, Password = @Password, Username = @Username, Creditinfo = @Creditinfo WHERE CustomerId = @CustomerId";
+
+        IDbDataParameter CustomerIdParameter = command.CreateParameter();
+        CustomerIdParameter.ParameterName = "@CustomerId";
+        CustomerIdParameter.DbType = DbType.Int32;
+        CustomerIdParameter.Value = customerId;
+        command.Parameters.Add(CustomerIdParameter);
+
+        IDbDataParameter NameParameter = command.CreateParameter();
+        NameParameter.ParameterName = "@Name";
+        NameParameter.DbType = DbType.String;
+        NameParameter.Value = name;
+        command.Parameters.Add(NameParameter);
+
+        IDbDataParameter BirthdateParameter = command.CreateParameter();
+        BirthdateParameter.ParameterName = "@Birthdate";
+        BirthdateParameter.DbType = DbType.Date;
+        BirthdateParameter.Value = birthdate;
+        command.Parameters.Add(BirthdateParameter);
+
+        IDbDataParameter PasswordParameter = command.CreateParameter();
+        PasswordParameter.ParameterName = "@Password";
+        PasswordParameter.DbType = DbType.String;
+        PasswordParameter.Value = password;
+        command.Parameters.Add(PasswordParameter);
+
+        IDbDataParameter UsernameParameter = command.CreateParameter();
+        UsernameParameter.ParameterName = "@Username";
+        UsernameParameter.DbType = DbType.String;
+        UsernameParameter.Value = username;
+        command.Parameters.Add(UsernameParameter);
+
+        IDbDataParameter CreditinfoParameter = command.CreateParameter();
+        CreditinfoParameter.ParameterName = "@Creditinfo";
+        CreditinfoParameter.DbType = DbType.Int32;
+        CreditinfoParameter.Value = creditinfo;
+        command.Parameters.Add(CreditinfoParameter);
+    }
+
+
+}       
