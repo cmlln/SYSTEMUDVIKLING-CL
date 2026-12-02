@@ -151,5 +151,22 @@ public class CustomerRepo
         command.Parameters.Add(CreditinfoParameter);
     }
 
+    /// <summary>
+    /// CRUD: delete af customer i db.
+    /// </summary>
+    public void DeleteCustomer(int customerId)
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+        using IDbCommand command = connection.CreateCommand();
 
+        command.CommandText = @"DELETE FROM Customer WHERE CustomerId = @CustomerId";
+
+        IDbDataParameter CustomerIdParameter = command.CreateParameter();
+        CustomerIdParameter.ParameterName = "@CustomerId";
+        CustomerIdParameter.Value = customerId;
+        command.Parameters.Add(CustomerIdParameter);
+
+        command.ExecuteNonQuery();
+    }
 }       
