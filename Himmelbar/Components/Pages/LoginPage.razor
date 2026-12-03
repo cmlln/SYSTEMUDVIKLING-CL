@@ -1,0 +1,43 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@page "/login"
+@rendermode InteractiveServer
+
+<h3>Login</h3>
+
+<AuthorizeView>
+    <Authorized>
+        <p>You are logged in as <strong>@context.User.Identity?.Name</strong></p>
+        <form method="post" action="/account/logout">
+            <button type="submit">Logout</button>
+        </form>
+    </Authorized>
+
+    <NotAuthorized>
+        <form method="post" action="/account/login">
+            <div>
+                <label>Brugernavn</label>
+                <input name="username" required />
+            </div>
+            <div>
+                <label>Password</label>
+                <input name="password" required type="password" />
+            </div>
+
+            @if (HasError)
+            {
+                <p style="color: red; margin-top: 5px;">
+                    Forkert brugernavn eller adgangskode.
+                </p>
+            }
+
+            <button type="submit">Login</button>
+        </form>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? ErrorParam { get; set; }
+
+    private bool HasError => !string.IsNullOrEmpty(ErrorParam);
+}
