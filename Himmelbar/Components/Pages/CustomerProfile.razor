@@ -14,7 +14,7 @@
         <!-- Sideoverskrift -->
         <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
             <div>
-                <p class="text-muted small mb-0">Hej, '{customer.Name}'</p>
+                <p class="text-muted small mb-0">Hej, @customer.Name</p>
             </div>
         </div>
     }
@@ -22,11 +22,11 @@
     <!-- Formular Card -->
     <div class="card shadow-sm border-0 rounded-3">
         <div class="card-header bg-white py-4 border-bottom-0 text-center">
-            <h3 class="card-title m-0 text-dark fw-bold">Opret bruger</h3>
+            <h3 class="card-title m-0 text-dark fw-bold">Din oversigt</h3>
         </div>            
 
         <div class="d-flex align-items-center justify-content-end gap-2 mt-4 pt-3 border-top">
-            <button type="button" class="btn btn-danger" @onclick="DeleteCustomer">
+            <button type="button" class="btn btn-danger" @onclick="RequestDelete">
                 Slet min konto
             </button>
         </div>
@@ -38,8 +38,38 @@
     </div>
 </div>
 
+@if (confirmDelete)
+{
+    <div class="delete-modal-backdrop">
+        <section class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+            <h4 id="delete-modal-title">Slet konto?</h4>
+            <p>Er du sikker på, at du vil slette din konto? Denne handling kan ikke fortrydes.</p>
+            <div class="delete-modal-actions">
+                <button type="button" class="btn btn-danger" @onclick="DeleteCustomer">
+                    Ja, slet min konto
+                </button>
+                <button type="button" class="btn btn-secondary" @onclick="CancelDelete">
+                    Nej
+                </button>
+            </div>
+        </section>
+    </div>
+}
+
 @code {
     private string message = "";
+    private bool confirmDelete;
+
+    private void RequestDelete()
+    {
+        confirmDelete = true;
+        message = "";
+    }
+
+    private void CancelDelete()
+    {
+        confirmDelete = false;
+    }
 
     private async Task DeleteCustomer()
     {
@@ -50,11 +80,13 @@
         if (user.Identity?.IsAuthenticated != true ||
             !int.TryParse(customerIdClaim, out var customerId))
         {
+            confirmDelete = false;
             message = "Du skal være logget ind for at slette din konto.";
             return;
         }
 
         customerService.DeleteCustomer(customerId);
+        confirmDelete = false;
         message = "Din konto blev slettet.";
     }
 }
