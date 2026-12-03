@@ -6,14 +6,20 @@ a, .btn-link {
     color: #006bb7;
 }
 
-.btn-primary {
+button, input[type="button"], input[type="submit"], input[type="reset"], .btn {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: #d63384;
+    border-color: #d63384;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+button:hover, input[type="button"]:hover, input[type="submit"]:hover, input[type="reset"]:hover, .btn:hover {
+    color: #fff;
+    background-color: #b02a6b;
+    border-color: #a52865;
+}
+
+.btn:focus, .btn:active:focus, button:focus-visible, input[type="button"]:focus-visible, input[type="submit"]:focus-visible, input[type="reset"]:focus-visible, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #d63384;
 }
 
 .content {
