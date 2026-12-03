@@ -1,9 +1,60 @@
 ﻿@page "/customerprofile"
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject CustomerService customerService
+@inject Customer customer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode InteractiveServer
 
 <h3>Din profil</h3>
 
+<div class="container my-5" style="max-width: 800px;">
+    @if (customer != null)
+    {
+        <!-- Sideoverskrift -->
+        <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+            <div>
+                <p class="text-muted small mb-0">Hej, '{customer.Name}'</p>
+            </div>
+        </div>
+    }
 
+    <!-- Formular Card -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-4 border-bottom-0 text-center">
+            <h3 class="card-title m-0 text-dark fw-bold">Opret bruger</h3>
+        </div>            
+
+        <div class="d-flex align-items-center justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-danger" @onclick="DeleteCustomer">
+                Slet min konto
+            </button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <p role="status">@message</p>
+        }
+    </div>
+</div>
 
 @code {
+    private string message = "";
 
+    private async Task DeleteCustomer()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authenticationState.User;
+        var customerIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (user.Identity?.IsAuthenticated != true ||
+            !int.TryParse(customerIdClaim, out var customerId))
+        {
+            message = "Du skal være logget ind for at slette din konto.";
+            return;
+        }
+
+        customerService.DeleteCustomer(customerId);
+        message = "Din konto blev slettet.";
+    }
 }

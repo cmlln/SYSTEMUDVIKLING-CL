@@ -56,7 +56,8 @@ app.MapPost("/account/login", async (HttpContext context, CustomerRepo customerR
 
     var claims = new List<Claim>
                 {
-                    new Claim(ClaimTypes.Name, user.Username)
+                    new Claim(ClaimTypes.Name, user.Username),
+                    new Claim(ClaimTypes.NameIdentifier, user.CustomerId.ToString())
                 };
 
     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
