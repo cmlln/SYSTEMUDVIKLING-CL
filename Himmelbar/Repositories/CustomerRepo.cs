@@ -102,6 +102,37 @@ public class CustomerRepo
         return customers;
     }
 
+    public Customer? ReadCustomer(int customerId)
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT CustomerId, Name, Birthdate, Password, Username, Creditinfo FROM Customer WHERE CustomerId = @CustomerId";
+
+        IDbDataParameter customerIdParameter = command.CreateParameter();
+        customerIdParameter.ParameterName = "@CustomerId";
+        customerIdParameter.DbType = DbType.Int32;
+        customerIdParameter.Value = customerId;
+        command.Parameters.Add(customerIdParameter);
+
+        using IDataReader reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            return null;
+        }
+
+        return new Customer
+        {
+            CustomerId = reader.GetInt32(reader.GetOrdinal("CustomerId")),
+            Name = reader.GetString(reader.GetOrdinal("Name")),
+            Birthdate = reader.GetString(reader.GetOrdinal("Birthdate")),
+            Password = reader.GetString(reader.GetOrdinal("Password")),
+            Username = reader.GetString(reader.GetOrdinal("Username")),
+            Creditinfo = reader.GetString(reader.GetOrdinal("Creditinfo"))
+        };
+    }
+
     /// <summary>
     /// CRUD: update af customer i db.
     /// </summary>

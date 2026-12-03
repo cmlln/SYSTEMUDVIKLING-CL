@@ -25,4 +25,9 @@ public class CustomerService
     {
         customerRepo.DeleteCustomer(customerId);
     }
+
+    public Customer? GetCustomerById(int customerId)
+    {
+        return customerRepo.ReadCustomer(customerId);
+    }
 }
