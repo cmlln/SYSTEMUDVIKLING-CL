@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using System.Security.Claims;
 using Himmelbar.DB;
+using Himmelbar.Services;
 
 //Database forbindelse oprettes og connection string hentes
 string connectionstring = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "DB", "HimmelbarDB.db");
@@ -19,6 +20,9 @@ builder.Services.AddScoped<Owner>();
 builder.Services.AddScoped<CustomerRepo>();
 builder.Services.AddScoped<EmployeeRepo>();
 builder.Services.AddScoped<OwnerRepo>();
+builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<EmployeeService>();
+builder.Services.AddScoped<OwnerService>();
 builder.Services.AddSingleton<IDbFactory>(new SQLiteDatabaseFactory(connectionstring));
 
 //Authentication

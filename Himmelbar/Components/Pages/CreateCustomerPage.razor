@@ -1,4 +1,10 @@
 ﻿@page "/opret-kunde"
+@using Microsoft.Data.Sqlite
+@using Himmelbar.Services
+@using Himmelbar.Models
+@inject CustomerService customerService
+@rendermode InteractiveServer
+
 <h3>Opret ny kunde</h3>
 
 <div class="container my-5" style="max-width: 800px;">
@@ -18,40 +24,30 @@
         </div>
 
         <div class="card-body p-4">
-            <EditForm Model="user" OnValidSubmit="ValidSubmit" OnInvalidSubmit="InvalidSubmit" FormName="UserForm">
+            <EditForm Model="customer" OnValidSubmit="ValidSubmit" OnInvalidSubmit="InvalidSubmit" FormName="CustomerForm">
                 <DataAnnotationsValidator />
 
                 <div class="row g-3">
                     <!-- Brugernavn -->
                     <div class="col-md-6">
                         <label for="username" class="form-label fw-bold small text-muted">Brugernavn</label>
-                        <InputText id="username" @bind-Value="user.Username" class="form-control" placeholder="f.eks. jensen88" />
-                        <ValidationMessage For="@(() => user.Username)" class="text-danger small mt-1" />
+                        <InputText id="username" @bind-Value="customer.Username" class="form-control" placeholder="f.eks. jensen88" />
+                        <ValidationMessage For="@(() => customer.Username)" class="text-danger small mt-1" />
                     </div>
 
                     <!-- Password -->
                     <div class="col-md-6">
                         <label for="password" class="form-label fw-bold small text-muted">Adgangskode</label>
-                        <InputText id="password" type="password" @bind-Value="user.Password" class="form-control" placeholder="••••••••" />
-                        <ValidationMessage For="@(() => user.Password)" class="text-danger small mt-1" />
+                        <InputText id="password" type="password" @bind-Value="customer.Password" class="form-control" placeholder="••••••••" />
+                        <ValidationMessage For="@(() => customer.Password)" class="text-danger small mt-1" />
                     </div>
 
-                    <!-- Fornavn -->
+                    <!-- Navn -->
                     <div class="col-md-6">
-                        <label for="firstName" class="form-label fw-bold small text-muted">Fornavn</label>
-                        <InputText id="firstName" @bind-Value="user.FirstName" class="form-control" placeholder="f.eks. Peter" />
-                        <ValidationMessage For="@(() => user.FirstName)" class="text-danger small mt-1" />
+                        <label for="name" class="form-label fw-bold small text-muted">Navn</label>
+                        <InputText id="name" @bind-Value="customer.Name" class="form-control" placeholder="f.eks. Katrin" />
+                        <ValidationMessage For="@(() => customer.Name)" class="text-danger small mt-1" />
                     </div>
-
-                    <!-- Efternavn -->
-                    <div class="col-md-6">
-                        <label for="surname" class="form-label fw-bold small text-muted">Efternavn</label>
-                        <InputText id="surname" @bind-Value="user.Surname" class="form-control" placeholder="f.eks. Hansen" />
-                        <ValidationMessage For="@(() => user.Surname)" class="text-danger small mt-1" />
-                    </div>
-
-                    <!-- Skjult felt til Rolle -->
-                    <InputText @bind-Value="user.Role" hidden />
                 </div>
 
                 <!-- Knapper -->
@@ -77,8 +73,8 @@
 
 
 @code {
-    [SupplyParameterFromForm(FormName = "UserForm")]
-    public UserModel user { get; set; } = new UserModel();
+    [SupplyParameterFromForm(FormName = "CustomerForm")]
+    public Customer customer { get; set; } = new Customer();
 
     private string message = "";
     private bool isSuccess = false;
@@ -87,12 +83,12 @@
     {
         try
         {
-            userService.CreateUser(user);
-            message = $"Brugeren '{user.Username}' blev oprettet med succes!";
+            customerService.CreateCustomer(customer);
+            message = $"Brugeren '{customer.Username}' blev oprettet med succes!";
             isSuccess = true;
 
             // Nulstil formularen
-            user = new UserModel();
+            customer = new Customer();
         }
         catch (SqliteException)
         {
