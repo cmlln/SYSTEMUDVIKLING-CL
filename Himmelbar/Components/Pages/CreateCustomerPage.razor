@@ -1,0 +1,114 @@
+﻿@page "/opret-kunde"
+<h3>Opret ny kunde</h3>
+
+<div class="container my-5" style="max-width: 800px;">
+    <!-- Sideoverskrift -->
+    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 text-dark font-weight-bold">Brugerstyring</h1>
+            <p class="text-muted small mb-0">Opret en ny bruger i systemet</p>
+        </div>
+        <span class="badge bg-secondary px-3 py-2">Brugeroprettelse</span>
+    </div>
+
+    <!-- Formular Card -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-4 border-bottom-0 text-center">
+            <h3 class="card-title m-0 text-dark fw-bold">Opret Bruger</h3>
+        </div>
+
+        <div class="card-body p-4">
+            <EditForm Model="user" OnValidSubmit="ValidSubmit" OnInvalidSubmit="InvalidSubmit" FormName="UserForm">
+                <DataAnnotationsValidator />
+
+                <div class="row g-3">
+                    <!-- Brugernavn -->
+                    <div class="col-md-6">
+                        <label for="username" class="form-label fw-bold small text-muted">Brugernavn</label>
+                        <InputText id="username" @bind-Value="user.Username" class="form-control" placeholder="f.eks. jensen88" />
+                        <ValidationMessage For="@(() => user.Username)" class="text-danger small mt-1" />
+                    </div>
+
+                    <!-- Password -->
+                    <div class="col-md-6">
+                        <label for="password" class="form-label fw-bold small text-muted">Adgangskode</label>
+                        <InputText id="password" type="password" @bind-Value="user.Password" class="form-control" placeholder="••••••••" />
+                        <ValidationMessage For="@(() => user.Password)" class="text-danger small mt-1" />
+                    </div>
+
+                    <!-- Fornavn -->
+                    <div class="col-md-6">
+                        <label for="firstName" class="form-label fw-bold small text-muted">Fornavn</label>
+                        <InputText id="firstName" @bind-Value="user.FirstName" class="form-control" placeholder="f.eks. Peter" />
+                        <ValidationMessage For="@(() => user.FirstName)" class="text-danger small mt-1" />
+                    </div>
+
+                    <!-- Efternavn -->
+                    <div class="col-md-6">
+                        <label for="surname" class="form-label fw-bold small text-muted">Efternavn</label>
+                        <InputText id="surname" @bind-Value="user.Surname" class="form-control" placeholder="f.eks. Hansen" />
+                        <ValidationMessage For="@(() => user.Surname)" class="text-danger small mt-1" />
+                    </div>
+
+                    <!-- Skjult felt til Rolle -->
+                    <InputText @bind-Value="user.Role" hidden />
+                </div>
+
+                <!-- Knapper -->
+                <div class="d-flex align-items-center justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-primary px-4 py-2">
+                        <i class="bi bi-person-plus-fill me-1"></i> Opret bruger
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    <!-- Feedback Meddelelse -->
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert @(isSuccess ? "alert-success" : "alert-danger") alert-dismissible fade show mt-4 shadow-sm" role="alert">
+            <div class="d-flex align-items-center">
+                <span>@message</span>
+            </div>
+        </div>
+    }
+</div>
+
+
+@code {
+    [SupplyParameterFromForm(FormName = "UserForm")]
+    public UserModel user { get; set; } = new UserModel();
+
+    private string message = "";
+    private bool isSuccess = false;
+
+    public void ValidSubmit()
+    {
+        try
+        {
+            userService.CreateUser(user);
+            message = $"Brugeren '{user.Username}' blev oprettet med succes!";
+            isSuccess = true;
+
+            // Nulstil formularen
+            user = new UserModel();
+        }
+        catch (SqliteException)
+        {
+            message = "Der skete en fejl! Brugernavnet findes måske allerede i databasen.";
+            isSuccess = false;
+        }
+        catch (Exception ex)
+        {
+            message = $"En uventet fejl opstod: {ex.Message}";
+            isSuccess = false;
+        }
+    }
+
+    public void InvalidSubmit()
+    {
+        message = "Husk at udfylde alle påkrævede felter korrekt.";
+        isSuccess = false;
+    }
+}
