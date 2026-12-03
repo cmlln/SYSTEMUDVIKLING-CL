@@ -10,7 +10,7 @@ public class CustomerRepo
     //Dependency injection for database connection
     IDbFactory dbFactory;
 
-    public CustomerRepo(IDbFactory dbeFactory)
+    public CustomerRepo(IDbFactory dbFactory)
     {
         this.dbFactory = dbFactory;
     }

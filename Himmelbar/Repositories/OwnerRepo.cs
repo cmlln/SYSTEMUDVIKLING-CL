@@ -10,7 +10,7 @@ public class OwnerRepo
     //Dependency injection for database connection
     IDbFactory dbFactory;
 
-    public OwnerRepo(IDbFactory dbeFactory)
+    public OwnerRepo(IDbFactory dbFactory)
     {
         this.dbFactory = dbFactory;
     }
