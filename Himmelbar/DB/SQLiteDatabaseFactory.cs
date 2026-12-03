@@ -11,7 +11,7 @@ namespace Himmelbar.DB
         //Constructor der tager en connection string som parameter
         public SQLiteDatabaseFactory(string connectionString)
         {
-            _connectionString = connectionString;
+            this._connectionString = $"Data Source={connectionString}";
         }
 
         //Database forbindelse oprettes og returneres
