@@ -31,7 +31,7 @@
                     <!-- Brugernavn -->
                     <div class="col-md-6">
                         <label for="username" class="form-label fw-bold small text-muted">Brugernavn</label>
-                        <InputText id="username" @bind-Value="customer.Username" class="form-control" placeholder="f.eks. jensen88" />
+                        <InputText id="username" @bind-Value="customer.Username" class="form-control" placeholder="f.eks. Koda" />
                         <ValidationMessage For="@(() => customer.Username)" class="text-danger small mt-1" />
                     </div>
 
@@ -47,6 +47,20 @@
                         <label for="name" class="form-label fw-bold small text-muted">Navn</label>
                         <InputText id="name" @bind-Value="customer.Name" class="form-control" placeholder="f.eks. Katrin" />
                         <ValidationMessage For="@(() => customer.Name)" class="text-danger small mt-1" />
+                    </div>
+
+                    <!-- Fødselsdato -->
+                    <div class="col-md-6">
+                        <label for="birthdate" class="form-label fw-bold small text-muted">Fødselsdato</label>
+                        <InputText id="birthdate" @bind-Value="customer.Birthdate" class="form-control" placeholder="f.eks. 01-01-2000" />
+                        <ValidationMessage For="@(() => customer.Birthdate)" class="text-danger small mt-1" />
+                    </div>
+
+                    <!-- Creditinformations -->
+                    <div class="col-md-6">
+                        <label for="creditinfo" class="form-label fw-bold small text-muted">Betalingsoplysninger</label>
+                        <input id="creditinfo" type="text" @bind="customer.Creditinfo" class="form-control" placeholder="f.eks. 12345678" />
+                        <ValidationMessage For="@(() => customer.Creditinfo)" class="text-danger small mt-1" />
                     </div>
                 </div>
 

@@ -82,10 +82,10 @@ public class CustomerRepo
         {
             int customerId = reader.GetInt32(reader.GetOrdinal("CustomerId"));
             string name = reader.GetString(reader.GetOrdinal("Name"));
-            DateOnly birthdate = DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("Birthdate")));
+            string birthdate = reader.GetString(reader.GetOrdinal("Birthdate"));
             string password = reader.GetString(reader.GetOrdinal("Password"));
             string username = reader.GetString(reader.GetOrdinal("Username"));
-            int creditinfo = reader.GetInt32(reader.GetOrdinal("Creditinfo"));
+            string creditinfo = reader.GetString(reader.GetOrdinal("Creditinfo"));
 
             //Opretter en ny instans med de hentede værdier
             Customer customer = new Customer();
@@ -105,7 +105,7 @@ public class CustomerRepo
     /// <summary>
     /// CRUD: update af customer i db.
     /// </summary>
-    public void UpdateCustomer(int customerId, string name, DateOnly birthdate, string password, string username, int creditinfo)
+    public void UpdateCustomer(int customerId, string name, string birthdate, string password, string username, int creditinfo)
     {
 
         using IDbConnection connection = dbFactory.CreateConnection();
@@ -128,7 +128,7 @@ public class CustomerRepo
 
         IDbDataParameter BirthdateParameter = command.CreateParameter();
         BirthdateParameter.ParameterName = "@Birthdate";
-        BirthdateParameter.DbType = DbType.Date;
+        BirthdateParameter.DbType = DbType.String;
         BirthdateParameter.Value = birthdate;
         command.Parameters.Add(BirthdateParameter);
 
@@ -146,7 +146,7 @@ public class CustomerRepo
 
         IDbDataParameter CreditinfoParameter = command.CreateParameter();
         CreditinfoParameter.ParameterName = "@Creditinfo";
-        CreditinfoParameter.DbType = DbType.Int32;
+        CreditinfoParameter.DbType = DbType.String;
         CreditinfoParameter.Value = creditinfo;
         command.Parameters.Add(CreditinfoParameter);
     }

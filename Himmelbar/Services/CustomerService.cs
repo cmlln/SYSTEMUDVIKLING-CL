@@ -16,7 +16,7 @@ public class CustomerService
         customerRepo.CreateUser(customer);
     }
 
-    public void UpdateCustomer(int customerId, string name, DateOnly birthdate, string password, string username, int creditinfo)
+    public void UpdateCustomer(int customerId, string name, string birthdate, string password, string username, int creditinfo)
     {
         customerRepo.UpdateCustomer(customerId, name, birthdate, password, username, creditinfo);
     }
