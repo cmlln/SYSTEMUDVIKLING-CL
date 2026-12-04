@@ -1,6 +1,20 @@
-﻿namespace Himmelbar.Services
+﻿using Himmelbar.Models;
+using Himmelbar.Repositories;
+
+namespace Himmelbar.Services
 {
     public class BeverageService
     {
+        BeverageRepo beverageRepo;
+
+        public BeverageService(BeverageRepo beverageRepo)
+        {
+            this.beverageRepo = beverageRepo;
+        }
+
+        public IEnumerable<Beverage> GetAllBeverages()
+        {
+            return beverageRepo.ReadBeverages();
+        }
     }
 }
