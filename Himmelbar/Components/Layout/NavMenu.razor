@@ -1,4 +1,7 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">Himmelbar</a>
     </div>
@@ -8,25 +11,58 @@
 
 <div class="nav-scrollable" onclick="document.querySelector<HTMLInputElement>('.navbar-toggler')?.click()">
     <nav class="nav flex-column">
-        
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="customerprofile">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Profilside
-            </NavLink>
-        </div>
-               
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="login">
-                <span class="bi bi-door-open me-2" aria-hidden="true"></span> Login
-            </NavLink>
-        </div>
 
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="createcustomer">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Opret bruger
+            <NavLink class="nav-link" href="menu">
+                <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Menu
             </NavLink>
         </div>
+        
+        @if (isAuthenticated)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="customerprofile">
+                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Profilside
+                </NavLink>
+            </div>
+        }             
+       
+        @if (isAuthenticated)
+        {
+            <div class="nav-item px-3">
+                <a class="nav-link" href="/account/logout">
+                    <span class="bi bi-door-open me-2" aria-hidden="true"></span> Log ud
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="login">
+                    <span class="bi bi-door-open me-2" aria-hidden="true"></span> Login
+                </NavLink>
+            </div>
+        }
+
+        @if (!isAuthenticated)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="createcustomer">
+                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Opret bruger
+                </NavLink>
+            </div>
+        }
 
     </nav>
 </div>
+
+@code {
+    private bool isAuthenticated;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        isAuthenticated = authenticationState.User.Identity?.IsAuthenticated == true;
+    }
+}
 
