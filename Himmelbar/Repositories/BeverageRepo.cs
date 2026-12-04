@@ -15,6 +15,38 @@ using System.Data;
          }
 
     /// <summary>
+    /// CRUD: create af beverage i db.
+    /// </summary>
+    public void CreateBeverage(Beverage beverage)
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText = @"INSERT INTO Beverage(Description, Name, Price) Values (@Description, @Name, @Price)";
+
+        IDbDataParameter descriptionParameter = command.CreateParameter();
+        descriptionParameter.ParameterName = "@Description";
+        descriptionParameter.DbType = DbType.String;
+        descriptionParameter.Value = beverage.Description;
+        command.Parameters.Add(descriptionParameter);
+
+        IDbDataParameter nameParameter = command.CreateParameter();
+        nameParameter.ParameterName = "@Name";
+        nameParameter.DbType = DbType.String;
+        nameParameter.Value = beverage.Name;
+        command.Parameters.Add(nameParameter);
+
+        IDbDataParameter priceParameter = command.CreateParameter();
+        priceParameter.ParameterName = "@Price";
+        priceParameter.DbType = DbType.Decimal;
+        priceParameter.Value = beverage.Price;
+        command.Parameters.Add(priceParameter);
+
+        command.ExecuteNonQuery();
+    }
+
+    /// <summary>
     /// CRUD:read af beverages i db.
     /// </summary>
     /// <returns>List med beverages</returns>

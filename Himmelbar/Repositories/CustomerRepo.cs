@@ -18,7 +18,7 @@ public class CustomerRepo
     /// <summary>
     /// CRUD: create af customer i db.
     /// </summary>
-    public void CreateUser(Customer customer)
+    public void CreateCustomer(Customer customer)
     {
         using IDbConnection connection = dbFactory.CreateConnection();
         connection.Open();

@@ -13,7 +13,7 @@ public class CustomerService
 
     public void CreateCustomer(Customer customer)
     {
-        customerRepo.CreateUser(customer);
+        customerRepo.CreateCustomer(customer);
     }
 
     public void UpdateCustomer(int customerId, string name, string birthdate, string password, string username, int creditinfo)
