@@ -8,37 +8,52 @@
 @rendermode InteractiveServer
 
 <div class="container my-5" style="max-width: 800px;">
-    <!-- Profile card -->
-    <div class="card shadow-sm border-0 rounded-4">
-        <div class="card-header bg-white py-4 border-bottom-0 text-center">
-            <h3 class="card-title m-0 text-dark fw-bold">Din profil</h3>
-        </div>
-        <div class="card-body">
-            @if (customer is not null)
-            {
-                <div class="d-flex justify-content-between align-items-start gap-3">
-                    <dl class="row mb-0 flex-grow-1">
-                        <dt class="col-sm-3">Navn</dt>
-                        <dd class="col-sm-9">@customer.Name</dd>
-                        <dt class="col-sm-3">Brugernavn</dt>
-                        <dd class="col-sm-9">@customer.Username</dd>
-                    </dl>
-                    <button type="button" class="btn btn-danger" @onclick="RequestDelete">
-                        Slet min konto
-                    </button>
-                </div>
-            }
-            else if (string.IsNullOrEmpty(message))
-            {
-                <p role="status">Indlæser profil...</p>
-            }
-        </div>
+    @if (customer is not null)
+    {
+        <section class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-4 border-bottom-0 text-center">
+                <h3 class="card-title m-0 text-dark fw-bold">Din profil</h3>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Navn</dt>
+                    <dd class="col-sm-9">@customer.Name</dd>
+                    <dt class="col-sm-3">Brugernavn</dt>
+                    <dd class="col-sm-9">@customer.Username</dd>
+                </dl>
+            </div>
+        </section>
 
-        @if (!string.IsNullOrEmpty(message))
-        {
-            <p role="status">@message</p>
-        }
-    </div>
+        <section class="card shadow-sm border-0 rounded-4 mt-4">
+            <div class="card-header bg-white py-3 border-bottom-0">
+                <h4 class="card-title m-0 text-dark fw-bold">Slet konto</h4>
+            </div>
+            <div class="card-body pt-0">
+                <p>Hvis du ikke længere ønsker at være kunde hos Himmelbar, kan du slette din konto her..</p>
+                <button type="button" class="btn btn-danger" @onclick="RequestDelete">
+                    Slet min konto
+                </button>
+            </div>
+        </section>
+
+        <section class="card shadow-sm border-0 rounded-4 mt-4" aria-labelledby="lists-heading">
+            <div class="card-header bg-white py-3 border-bottom-0">
+                <h4 id="lists-heading" class="card-title m-0 text-dark fw-bold">Dine tidligere bestillinger</h4>
+            </div>
+            <div class="card-body pt-0">
+                <p class="mb-0">Oversigt over dine tidligere bestillinger.</p>
+            </div>
+        </section>
+    }
+    else if (string.IsNullOrEmpty(message))
+    {
+        <p role="status">Indlæser profil...</p>
+    }
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <p role="status" class="mt-3">@message</p>
+    }
 </div>
 
 @if (confirmDelete)
