@@ -23,6 +23,10 @@ builder.Services.AddScoped<OwnerRepo>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<OwnerService>();
+builder.Services.AddScoped<BeverageRepo>();
+builder.Services.AddScoped<FoodRepo>();
+builder.Services.AddScoped<BeverageService>();
+builder.Services.AddScoped<FoodService>();
 builder.Services.AddSingleton<IDbFactory>(new SQLiteDatabaseFactory(connectionstring));
 
 //Authentication
@@ -65,7 +69,7 @@ app.MapPost("/account/login", async (HttpContext context, CustomerRepo customerR
 
     await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
-    return Results.Redirect("/");
+    return Results.Redirect("/menu");
 });
 
 // Configure the HTTP request pipeline.

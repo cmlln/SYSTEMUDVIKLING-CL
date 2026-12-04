@@ -1,11 +1,69 @@
-﻿@page "/menu"
+﻿@page "/"
+@page "/menu"
+@using Himmelbar.Models
 @rendermode InteractiveServer
-@inject OrderService orderService
 @inject BeverageService beverageService
 @inject FoodService foodService
 
+<PageTitle>Menu</PageTitle>
 
+<div class="container my-5">
+    <h1 class="mb-4">Menu</h1>
+
+    <section class="mb-5" aria-labelledby="beverages-heading">
+        <h2 id="beverages-heading" class="mb-3">Drikkevarer</h2>
+        @if (beverages.Count > 0)
+        {
+            <ul class="list-group">
+                @foreach (var beverage in beverages)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <h3 class="h5 mb-1">@beverage.Name</h3>
+                            <p class="mb-0">@beverage.Description</p>
+                        </div>
+                        <span class="text-nowrap">@beverage.Price.ToString("0.00") kr.</span>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>Der er ingen drikkevarer på menuen lige nu.</p>
+        }
+    </section>
+
+    <section aria-labelledby="food-heading">
+        <h2 id="food-heading" class="mb-3">Snacks</h2>
+        @if (foods.Count > 0)
+        {
+            <ul class="list-group">
+                @foreach (var food in foods)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <h3 class="h5 mb-1">@food.Name</h3>
+                            <p class="mb-0">@food.Description</p>
+                        </div>
+                        <span class="text-nowrap">@food.Price.ToString("0.00") kr.</span>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>Der er ingen snacks på menuen lige nu.</p>
+        }
+    </section>
+</div>
 
 @code {
+    private List<Beverage> beverages = new();
+    private List<Food> foods = new();
 
+    protected override void OnInitialized()
+    {
+        beverages = beverageService.GetAllBeverages().ToList();
+        foods = foodService.GetAllFood().ToList();
+    }
 }
