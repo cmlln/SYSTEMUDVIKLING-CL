@@ -200,4 +200,43 @@ public class CustomerRepo
 
         command.ExecuteNonQuery();
     }
+    /// <summary>
+    /// Metode til at hente tidligere bestillinger fra db.
+    /// </summary>
+    /// <returns>Liste med tidligere bestillinger</returns>
+    public List<Order> GetFormerOrders(int userId)
+    {
+        List<Order> orders = new List<Order>();
+
+        using IDbConnection connection = dbFactory.CreateConnection();
+
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+
+        //???????
+        command.CommandText = @"SELECT Order.* FROM Order INNER JOIN OrderList ON Order.OrderId = OrderList.Order_Id WHERE OrderList.User_Id = @UserId";
+
+        IDbDataParameter idParameter = command.CreateParameter();
+        idParameter.ParameterName = "@CustomerId";
+        idParameter.DbType = DbType.Int32;
+        idParameter.Value = userId;
+        command.Parameters.Add(idParameter);
+
+        using IDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            Order order = new Order();
+
+            int orderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber"));
+            int tableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber"));
+
+            order.OrderNumber = orderNumber;
+            order.TableNumber = tableNumber;
+
+            orders.Add(order);
+        }
+        return orders;
+    }
 }       
