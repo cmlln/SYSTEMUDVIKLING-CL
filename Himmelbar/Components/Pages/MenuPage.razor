@@ -22,7 +22,12 @@
                             <h3 class="h5 mb-1">@beverage.Name</h3>
                             <p class="mb-0">@beverage.Description</p>
                         </div>
-                        <span class="text-nowrap">@beverage.Price.ToString("0.00") kr.</span>
+                        <div class="text-end">
+                            <span class="d-block text-nowrap mb-2">@beverage.Price.ToString("0.00") kr.</span>
+                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => AddToOrder(beverage.Name, beverage.Price)">
+                                Bestil
+                            </button>
+                        </div>
                     </li>
                 }
             </ul>
@@ -45,7 +50,12 @@
                             <h3 class="h5 mb-1">@food.Name</h3>
                             <p class="mb-0">@food.Description</p>
                         </div>
-                        <span class="text-nowrap">@food.Price.ToString("0.00") kr.</span>
+                        <div class="text-end">
+                            <span class="d-block text-nowrap mb-2">@food.Price.ToString("0.00") kr.</span>
+                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => AddToOrder(food.Name, food.Price)">
+                                Bestil
+                            </button>
+                        </div>
                     </li>
                 }
             </ul>
@@ -55,15 +65,41 @@
             <p>Der er ingen snacks på menuen lige nu.</p>
         }
     </section>
+
+    @if (orderItems.Count > 0)
+    {
+        <section class="mt-5" aria-labelledby="current-order-heading">
+            <h2 id="current-order-heading" class="mb-3">Din bestilling</h2>
+            <ul class="list-group">
+                @foreach (var item in orderItems)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@item.Name</span>
+                        <span>@item.Price.ToString("0.00") kr.</span>
+                    </li>
+                }
+                <li class="list-group-item d-flex justify-content-between fw-bold">
+                    <span>I alt</span>
+                    <span>@orderItems.Sum(item => item.Price).ToString("0.00") kr.</span>
+                </li>
+            </ul>
+        </section>
+    }
 </div>
 
 @code {
     private List<Beverage> beverages = new();
     private List<Food> foods = new();
+    private List<(string Name, decimal Price)> orderItems = new();
 
     protected override void OnInitialized()
     {
         beverages = beverageService.GetAllBeverages().ToList();
         foods = foodService.GetAllFood().ToList();
+    }
+
+    private void AddToOrder(string name, decimal price)
+    {
+        orderItems.Add((name, price));
     }
 }

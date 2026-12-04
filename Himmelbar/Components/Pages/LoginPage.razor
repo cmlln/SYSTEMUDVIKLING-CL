@@ -2,38 +2,54 @@
 @page "/login"
 @rendermode InteractiveServer
 
-<h3>Login</h3>
+<PageTitle>Login</PageTitle>
 
-<AuthorizeView>
-    <Authorized>
-        <p>You are logged in as <strong>@context.User.Identity?.Name</strong></p>
-        <form method="post" action="/account/logout">
-            <button type="submit">Logout</button>
-        </form>
-    </Authorized>
+<div class="container my-5" style="max-width: 800px;">
+    <AuthorizeView>
+        <Authorized>
+            <section class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white py-4 border-bottom-0 text-center">
+                    <h1 class="card-title h3 m-0 text-dark fw-bold">Du er logget ind</h1>
+                </div>
+                <div class="card-body text-center">
+                    <p>Du er logget ind som <strong>@context.User.Identity?.Name</strong>.</p>
+                    <form method="post" action="/account/logout">
+                        <button type="submit" class="btn btn-secondary">Log ud</button>
+                    </form>
+                </div>
+            </section>
+        </Authorized>
 
-    <NotAuthorized>
-        <form method="post" action="/account/login">
-            <div>
-                <label>Brugernavn</label>
-                <input name="username" required />
-            </div>
-            <div>
-                <label>Password</label>
-                <input name="password" required type="password" />
-            </div>
+        <NotAuthorized>
+            <section class="card shadow-sm border-0 rounded-4 mx-auto" style="max-width: 480px;">
+                <div class="card-header bg-white py-4 border-bottom-0 text-center">
+                    <h1 class="card-title h3 m-0 text-dark fw-bold">Login</h1>
+                </div>
+                <div class="card-body pt-0">
+                    <form method="post" action="/account/login">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Brugernavn</label>
+                            <input id="username" name="username" class="form-control" autocomplete="username" required />
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Adgangskode</label>
+                            <input id="password" name="password" class="form-control" autocomplete="current-password" required type="password" />
+                        </div>
 
-            @if (HasError)
-            {
-                <p style="color: red; margin-top: 5px;">
-                    Forkert brugernavn eller adgangskode.
-                </p>
-            }
+                        @if (HasError)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                Forkert brugernavn eller adgangskode.
+                            </div>
+                        }
 
-            <button type="submit">Login</button>
-        </form>
-    </NotAuthorized>
-</AuthorizeView>
+                        <button type="submit" class="btn btn-primary w-100">Log ind</button>
+                    </form>
+                </div>
+            </section>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "error")]
