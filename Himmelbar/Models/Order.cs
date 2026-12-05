@@ -8,5 +8,9 @@ namespace Himmelbar.Models
         public int OrderNumber { get; set; }
         [Required]
         public int TableNumber { get; set; }
+        [Required]
+        public int CustomerId { get; set; }
+        [Required]
+        public int EmployeeId { get; set; }
     }
 }
