@@ -11,10 +11,7 @@ public class OrderService
         this.orderRepo = orderRepo;
     }
 
-    public IEnumerable<Order> GetAllOrders()
-    {
-        return orderRepo.ReadOrders();
-    }
+   
 
 
 }

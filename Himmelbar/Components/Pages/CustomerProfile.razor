@@ -35,7 +35,7 @@
                 </button>
             </div>
         </section>
-@* 
+
         <section class="card shadow-sm border-0 rounded-4 mt-4" aria-labelledby="lists-heading">
             <div class="card-header bg-white py-3 border-bottom-0">
                 <h4 id="lists-heading" class="card-title m-0 text-dark fw-bold">Dine tidligere bestillinger</h4>
@@ -56,9 +56,9 @@
                             </li>
                         }
                     </ul>
-                } *@
-        @*     </div>
-        </section> *@
+                } 
+           </div>
+        </section> 
     }
     else if (string.IsNullOrEmpty(message))
     {
@@ -115,7 +115,7 @@
         }
         else
         {
-            previousOrders = customerService.GetOrdersById(customerId).ToList();
+            previousOrders = customerService.GetOrdersbyCostomerId(customerId).ToList();
         }
     }
 
