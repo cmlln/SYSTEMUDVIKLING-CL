@@ -30,4 +30,9 @@ public class CustomerService
     {
         return customerRepo.ReadCustomer(customerId);
     }
+
+    public List<Order> GetOrdersbyCostomerId(int customerId)
+    {
+        return customerRepo.GetOrdersbyCostomerId(customerId);
+    }
 }

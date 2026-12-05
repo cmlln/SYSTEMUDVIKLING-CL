@@ -41,9 +41,24 @@
                 <h4 id="lists-heading" class="card-title m-0 text-dark fw-bold">Dine tidligere bestillinger</h4>
             </div>
             <div class="card-body pt-0">
-                <p class="mb-0">Oversigt over dine tidligere bestillinger.</p>
-            </div>
-        </section>
+                @if (previousOrders.Count == 0)
+                {
+                    <p class="mb-0">Du har ingen tidligere bestillinger.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var order in previousOrders)
+                        {
+                            <li class="list-group-item px-0">
+                                <strong>Bestilling #@order.OrderNumber</strong>
+                                <span class="text-muted ms-2">Bord @order.TableNumber</span>
+                            </li>
+                        }
+                    </ul>
+                } 
+           </div>
+        </section> 
     }
     else if (string.IsNullOrEmpty(message))
     {
@@ -76,6 +91,7 @@
 
 @code {
     private Customer? customer;
+    private List<Order> previousOrders = new();
     private string message = "";
     private bool confirmDelete;
 
@@ -96,6 +112,10 @@
         if (customer is null)
         {
             message = "Kundeprofilen blev ikke fundet.";
+        }
+        else
+        {
+            previousOrders = customerService.GetOrdersbyCostomerId(customerId).ToList();
         }
     }
 

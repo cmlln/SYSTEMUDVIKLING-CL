@@ -200,11 +200,12 @@ public class CustomerRepo
 
         command.ExecuteNonQuery();
     }
+
     /// <summary>
-    /// Metode til at hente tidligere bestillinger fra db.
+    /// CRUD: read af orders i db ud fra customerId.
     /// </summary>
-    /// <returns>Liste med tidligere bestillinger</returns>
-    public List<Order> GetFormerOrders(int userId)
+    /// <returns>List med orders</returns>
+    /*public List<Order> GetOrdersById(int customerId)
     {
         List<Order> orders = new List<Order>();
 
@@ -214,13 +215,12 @@ public class CustomerRepo
 
         using IDbCommand command = connection.CreateCommand();
 
-        //???????
-        command.CommandText = @"SELECT Order.* FROM Order INNER JOIN OrderList ON Order.OrderId = OrderList.Order_Id WHERE OrderList.User_Id = @UserId";
+        command.CommandText = @"SELECT * FROM [Order] WHERE CustomerId = @CustomerId";
 
         IDbDataParameter idParameter = command.CreateParameter();
         idParameter.ParameterName = "@CustomerId";
         idParameter.DbType = DbType.Int32;
-        idParameter.Value = userId;
+        idParameter.Value = customerId;
         command.Parameters.Add(idParameter);
 
         using IDataReader reader = command.ExecuteReader();
@@ -231,10 +231,65 @@ public class CustomerRepo
 
             int orderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber"));
             int tableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber"));
+            int _customerId = reader.GetInt32(reader.GetOrdinal("CustomerId"));
+            int employeeId = reader.GetInt32(reader.GetOrdinal("EmployeeId"));
 
             order.OrderNumber = orderNumber;
             order.TableNumber = tableNumber;
+            order.CustomerId = _customerId;
+            order.EmployeeId = employeeId;
 
+            orders.Add(order);
+        }
+        return orders;
+    }*/
+
+    public List<Order> GetOrdersbyCostomerId(int customerId)
+    {
+        List<Order> orders = new List<Order>();
+
+        using IDbConnection connection = dbFactory.CreateConnection();
+
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText = "SELECT * FROM [ORDER] WHERE _customerId = @CustomerId";
+
+
+        IDbDataParameter customerIdParameter = command.CreateParameter();
+        customerIdParameter.ParameterName = "@CustomerId";
+        customerIdParameter.DbType = DbType.Int32;
+        customerIdParameter.Value = customerId;
+        command.Parameters.Add(customerIdParameter);
+
+        using IDataReader reader = command.ExecuteReader();
+
+        //While løkke der kører så længe der er rækker
+        while (reader.Read())
+        {
+            int orderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber"));
+            int tableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber"));
+            
+            int? employeeId = reader.IsDBNull(reader.GetOrdinal("_employeeId"))
+                ? null : reader.GetInt32(reader.GetOrdinal("_employeeId"));
+
+            int? cocktailId = reader.IsDBNull(reader.GetOrdinal("_cocktailId"))
+                ? null : reader.GetInt32(reader.GetOrdinal("_cocktailId"));
+
+            int? foodId = reader.IsDBNull(reader.GetOrdinal("_foodId"))
+                    ? null : reader.GetInt32(reader.GetOrdinal("_foodId"));
+
+            //Opretter en ny instans med de hentede værdier
+            Order order = new Order();
+            order.OrderNumber = orderNumber;
+            order.TableNumber = tableNumber;
+            order.CustomerId = customerId;
+            order.EmployeeId = employeeId;
+            order.CocktailId = cocktailId;
+            order.FoodId = foodId;
+
+            //Tilføjer til listen
             orders.Add(order);
         }
         return orders;

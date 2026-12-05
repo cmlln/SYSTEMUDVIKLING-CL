@@ -10,7 +10,11 @@ namespace Himmelbar.Models
         public int TableNumber { get; set; }
         [Required]
         public int CustomerId { get; set; }
-        [Required]
-        public int EmployeeId { get; set; }
+        
+        public int? EmployeeId { get; set; }
+
+        public int? CocktailId { get; set; }
+
+        public int? FoodId { get; set; }
     }
 }
