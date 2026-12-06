@@ -48,34 +48,51 @@ using (var scope = app.Services.CreateScope())
 }
 AddLogoutEndpoint(app);
 
-app.MapPost("/account/login", async (HttpContext context, CustomerRepo customerRepository) =>
+app.MapPost("/account/login", async (
+    HttpContext context,
+    CustomerRepo customerRepository,
+    EmployeeRepo employeeRepository,
+    OwnerRepo ownerRepository) =>
 {
-    //finder form fra httpcontext?
     var form = await context.Request.ReadFormAsync();
-
-    //henter data fra form
     var username = form["username"].ToString();
     var password = form["password"].ToString();
 
-    var user = customerRepository.ReadCustomer().FirstOrDefault(x => x.Username == username && x.Password == password);
+    var customer = customerRepository.ReadCustomer()
+        .FirstOrDefault(x => x.Username == username && x.Password == password);
+    var employee = customer is null
+        ? employeeRepository.ReadEmployee().FirstOrDefault(x => x.Username == username && x.Password == password)
+        : null;
+    var owner = customer is null && employee is null
+        ? ownerRepository.ReadOwner().FirstOrDefault(x => x.Username == username && x.Password == password)
+        : null;
 
-    if (user == null)
+    if (customer is null && employee is null && owner is null)
     {
         return Results.Redirect("/login?error=true");
     }
 
+    var userName = customer?.Username ?? employee?.Username ?? owner!.Username;
     var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Name, user.Username),
-                    new Claim(ClaimTypes.NameIdentifier, user.CustomerId.ToString())
-                };
+    {
+        new(ClaimTypes.Name, userName),
+        new(ClaimTypes.Role, customer is not null ? "Customer" : employee is not null ? "Employee" : "Owner")
+    };
+
+    if (customer is not null)
+    {
+        claims.Add(new Claim(ClaimTypes.NameIdentifier, customer.CustomerId.ToString()));
+    }
+    else if (employee is not null)
+    {
+        claims.Add(new Claim(ClaimTypes.NameIdentifier, employee.EmployeeId.ToString()));
+    }
 
     var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
     var principal = new ClaimsPrincipal(identity);
-
     await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
-    return Results.Redirect("/menu");
+    return Results.Redirect(customer is not null ? "/menu" : "/staff");
 });
 
 // Configure the HTTP request pipeline.

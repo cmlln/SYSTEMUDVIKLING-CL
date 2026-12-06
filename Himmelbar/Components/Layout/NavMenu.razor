@@ -18,14 +18,23 @@
             </NavLink>
         </div>
         
-        @if (isAuthenticated)
+        @if (isCustomer)
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="customerprofile">
                     <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Profilside
                 </NavLink>
             </div>
-        }             
+        }
+
+        @if (isStaff)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="staff">
+                    <span class="bi bi-person-workspace" aria-hidden="true"></span> Staffside
+                </NavLink>
+            </div>
+        }
        
         @if (isAuthenticated)
         {
@@ -58,11 +67,15 @@
 
 @code {
     private bool isAuthenticated;
+    private bool isCustomer;
+    private bool isStaff;
 
     protected override async Task OnInitializedAsync()
     {
-        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        isAuthenticated = authenticationState.User.Identity?.IsAuthenticated == true;
+        var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        isAuthenticated = user.Identity?.IsAuthenticated == true;
+        isCustomer = user.IsInRole("Customer");
+        isStaff = user.IsInRole("Owner") || user.IsInRole("Employee");
     }
 }
 

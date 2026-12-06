@@ -1,9 +1,10 @@
 ﻿@page "/staff"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Owner,Employee")]
 @rendermode InteractiveServer
-@using Microsoft.AspNetCore.Components.Authorization
 
 
+<div class="container my-5">
+    <h1>Medarbejder oversigt</h1>
+</div>
 
-@code {
-
-}
