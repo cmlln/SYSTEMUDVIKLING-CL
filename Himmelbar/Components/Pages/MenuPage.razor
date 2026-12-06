@@ -1,9 +1,13 @@
 ﻿@page "/"
 @page "/menu"
+@using System.Security.Claims
 @using Himmelbar.Models
+@using Microsoft.AspNetCore.Components.Authorization
 @rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
 @inject BeverageService beverageService
 @inject FoodService foodService
+@inject OrderService orderService
 
 <PageTitle>Menu</PageTitle>
 
@@ -34,7 +38,7 @@
                         </div>
                         <div class="text-end">
                             <span class="d-block text-nowrap mb-2">@beverage.Price.ToString("0.00") kr.</span>
-                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => AddToOrder(beverage.Name, beverage.Price)">
+                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => AddBeverageToOrder(beverage)">
                                 Bestil
                             </button>
                         </div>
@@ -62,7 +66,7 @@
                         </div>
                         <div class="text-end">
                             <span class="d-block text-nowrap mb-2">@food.Price.ToString("0.00") kr.</span>
-                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => AddToOrder(food.Name, food.Price)">
+                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => AddFoodToOrder(food)">
                                 Bestil
                             </button>
                         </div>
@@ -94,15 +98,25 @@
                     <span>@orderItems.Sum(item => item.Price).ToString("0.00") kr.</span>
                 </li>
             </ul>
+            <button type="button" class="btn btn-success mt-3" @onclick="PlaceOrder" disabled="@isSubmitting">
+                @(isSubmitting ? "Bestiller..." : "Bestil")
+            </button>
         </section>
+    }
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <p class="mt-3" role="status">@message</p>
     }
 </div>
 
 @code {
     private List<Beverage> beverages = new();
     private List<Food> foods = new();
-    private List<(string Name, decimal Price)> orderItems = new();
+    private List<OrderItem> orderItems = new();
     private Order currentOrder = new() { TableNumber = 1 };
+    private string message = "";
+    private bool isSubmitting;
 
     protected override void OnInitialized()
     {
@@ -110,8 +124,60 @@
         foods = foodService.GetAllFood().ToList();
     }
 
-    private void AddToOrder(string name, decimal price)
+    private void AddBeverageToOrder(Beverage beverage)
     {
-        orderItems.Add((name, price));
+        orderItems.Add(new OrderItem(beverage.Name, beverage.Price, beverage.BeverageId, null));
+        message = "";
     }
+
+    private void AddFoodToOrder(Food food)
+    {
+        orderItems.Add(new OrderItem(food.Name, food.Price, null, food.FoodId));
+        message = "";
+    }
+
+    private async Task PlaceOrder()
+    {
+        if (orderItems.Count == 0 || isSubmitting)
+        {
+            return;
+        }
+
+        var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        var customerIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (user.Identity?.IsAuthenticated != true ||
+            !int.TryParse(customerIdClaim, out var customerId) || customerId <= 0)
+        {
+            message = "Du skal være logget ind for at bestille.";
+            return;
+        }
+
+        if (currentOrder.TableNumber is < 1 or > 100)
+        {
+            message = "Vælg et gyldigt bordnummer fra 1 til 100.";
+            return;
+        }
+
+        var orders = orderItems.Select(item => new Order
+        {
+            TableNumber = currentOrder.TableNumber,
+            CustomerId = customerId,
+            CocktailId = item.BeverageId,
+            FoodId = item.FoodId
+        }).ToList();
+
+        isSubmitting = true;
+        try
+        {
+            orderService.CreateOrders(orders);
+            orderItems.Clear();
+            message = "Din bestilling er gemt.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private sealed record OrderItem(string Name, decimal Price, int? BeverageId, int? FoodId);
 }

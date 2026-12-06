@@ -4,14 +4,15 @@ using Himmelbar.Repositories;
 
 public class OrderService
 {
-    OrderRepo orderRepo;
+    private readonly OrderRepo orderRepo;
 
     public OrderService(OrderRepo orderRepo)
     {
         this.orderRepo = orderRepo;
     }
 
-   
-
-
+    public void CreateOrders(IReadOnlyCollection<Order> orders)
+    {
+        orderRepo.CreateOrders(orders);
+    }
 }

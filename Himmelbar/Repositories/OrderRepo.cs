@@ -109,52 +109,56 @@ public class OrderRepo
         return orders;
     }      
 
-    public void CreateOrder(int ordernumber, int tableNumber, int customerId, int employeeId, int? cocktailId, int? foodId)
+    public void CreateOrders(IReadOnlyCollection<Order> orders)
     {
-        using (IDbConnection connection = dbFactory.CreateConnection())
+        ArgumentNullException.ThrowIfNull(orders);
+        if (orders.Count == 0)
         {
-            using (IDbCommand command = connection.CreateCommand())
+            throw new ArgumentException("At least one order item is required.", nameof(orders));
+        }
+
+        foreach (var order in orders)
+        {
+            if (order.TableNumber is < 1 or > 100)
             {
-                command.CommandText =
-                    @"INSERT INTO Order
-                  (Ordernumber, TableNumber, CustomerId, EmployeeId, cocktailId, FoodId)
-                  VALUES
-                  (@Ordernumber, @TableNumber, @CustomerId, @EmployeeID, @CocktailId, @FoodId);";
+                throw new ArgumentOutOfRangeException(nameof(orders), "Table numbers must be between 1 and 100.");
+            }
 
-                IDbDataParameter ordernumberParameter = command.CreateParameter();
-                ordernumberParameter.ParameterName = "@Ordernumber";
-                ordernumberParameter.Value = ordernumber;
-                command.Parameters.Add(ordernumberParameter);
-
-                IDbDataParameter tablenumberParameter = command.CreateParameter();
-                tablenumberParameter.ParameterName = "@Tablenumber";
-                tablenumberParameter.Value = ordernumber;
-                command.Parameters.Add(tablenumberParameter);
-
-                IDbDataParameter customerParameter = command.CreateParameter();
-                customerParameter.ParameterName = "@CustomerId";
-                customerParameter.Value = ordernumber;
-                command.Parameters.Add(customerParameter);
-
-                IDbDataParameter employeeParameter = command.CreateParameter();
-                employeeParameter.ParameterName = "@EmployeeId";
-                employeeParameter.Value = employeeId;
-                command.Parameters.Add(employeeParameter);
-
-                IDbDataParameter cocktailParameter = command.CreateParameter();
-                cocktailParameter.ParameterName = "@CocktailId";
-                cocktailParameter.Value = cocktailId.HasValue
-                    ? (object)cocktailId.Value : DBNull.Value;
-                command.Parameters.Add(cocktailParameter);
-
-                IDbDataParameter foodParameter = command.CreateParameter();
-                foodParameter.ParameterName = "@FoodId";
-                foodParameter.Value = foodId.HasValue
-                    ? (object)foodId.Value : DBNull.Value;
-                command.Parameters.Add(foodParameter);
-
-                command.ExecuteNonQuery();
+            if (order.CustomerId <= 0 || order.CocktailId.HasValue == order.FoodId.HasValue)
+            {
+                throw new ArgumentException("Each order item must have a customer and exactly one product.", nameof(orders));
             }
         }
-    } 
+
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
+
+        foreach (var order in orders)
+        {
+            using IDbCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = @"INSERT INTO [Order]
+                (Tablenumber, _customerId, _employeeId, _cocktailId, _foodId)
+                VALUES (@TableNumber, @CustomerId, @EmployeeId, @CocktailId, @FoodId);";
+
+            AddParameter(command, "@TableNumber", DbType.Int32, order.TableNumber);
+            AddParameter(command, "@CustomerId", DbType.Int32, order.CustomerId);
+            AddParameter(command, "@EmployeeId", DbType.Int32, order.EmployeeId);
+            AddParameter(command, "@CocktailId", DbType.Int32, order.CocktailId);
+            AddParameter(command, "@FoodId", DbType.Int32, order.FoodId);
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+    }
+
+    private static void AddParameter(IDbCommand command, string name, DbType type, object? value)
+    {
+        IDbDataParameter parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.DbType = type;
+        parameter.Value = value ?? DBNull.Value;
+        command.Parameters.Add(parameter);
+    }
 }
