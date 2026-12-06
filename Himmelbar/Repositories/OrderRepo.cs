@@ -22,15 +22,14 @@ public class OrderRepo
         using IDbCommand schemaCommand = connection.CreateCommand();
         schemaCommand.CommandText = "PRAGMA table_info([Order]);";
         bool hasOrderGroupId = false;
+        bool hasIsCompleted = false;
         using (IDataReader reader = schemaCommand.ExecuteReader())
         {
             while (reader.Read())
             {
-                if (string.Equals(reader.GetString(reader.GetOrdinal("name")), "OrderGroupId", StringComparison.OrdinalIgnoreCase))
-                {
-                    hasOrderGroupId = true;
-                    break;
-                }
+                string columnName = reader.GetString(reader.GetOrdinal("name"));
+                hasOrderGroupId |= string.Equals(columnName, "OrderGroupId", StringComparison.OrdinalIgnoreCase);
+                hasIsCompleted |= string.Equals(columnName, "IsCompleted", StringComparison.OrdinalIgnoreCase);
             }
         }
 
@@ -38,6 +37,13 @@ public class OrderRepo
         {
             using IDbCommand alterCommand = connection.CreateCommand();
             alterCommand.CommandText = "ALTER TABLE [Order] ADD COLUMN OrderGroupId INTEGER;";
+            alterCommand.ExecuteNonQuery();
+        }
+
+        if (!hasIsCompleted)
+        {
+            using IDbCommand alterCommand = connection.CreateCommand();
+            alterCommand.CommandText = "ALTER TABLE [Order] ADD COLUMN IsCompleted INTEGER NOT NULL DEFAULT 0;";
             alterCommand.ExecuteNonQuery();
         }
 
@@ -140,6 +146,75 @@ public class OrderRepo
         }
         return orders;
     }      
+
+    public List<Order> GetAllOrders()
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"SELECT COALESCE(o.OrderGroupId, o.Ordernumber) AS OrderGroupId,
+                                       o.Ordernumber AS OrderNumber,
+                                       o.Tablenumber AS TableNumber,
+                                       o._customerId AS CustomerId,
+                                       COALESCE(c.Name, 'Ukendt kunde') AS CustomerName,
+                                       o._cocktailId AS CocktailId,
+                                       o._foodId AS FoodId,
+                                       COALESCE(b.Name || CASE WHEN f.Name IS NOT NULL THEN ', ' || f.Name ELSE '' END,
+                                                f.Name, 'Ukendt vare') AS ProductName
+                                FROM [Order] o
+                                LEFT JOIN Customer c ON c.CustomerId = o._customerId
+                                LEFT JOIN Beverage b ON b.BeverageId = o._cocktailId
+                                LEFT JOIN Food f ON f.FoodId = o._foodId
+                                WHERE COALESCE(o.IsCompleted, 0) = 0
+                                ORDER BY OrderGroupId DESC, o.Ordernumber ASC";
+
+        using IDataReader reader = command.ExecuteReader();
+        Dictionary<int, Order> ordersByGroup = new();
+        while (reader.Read())
+        {
+            int groupId = reader.GetInt32(reader.GetOrdinal("OrderGroupId"));
+            if (!ordersByGroup.TryGetValue(groupId, out Order? order))
+            {
+                order = new Order
+                {
+                    OrderGroupId = groupId,
+                    OrderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber")),
+                    TableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber")),
+                    CustomerId = reader.IsDBNull(reader.GetOrdinal("CustomerId"))
+                        ? 0 : reader.GetInt32(reader.GetOrdinal("CustomerId")),
+                    CustomerName = reader.GetString(reader.GetOrdinal("CustomerName"))
+                };
+                ordersByGroup.Add(groupId, order);
+            }
+
+            order.Items.Add(new OrderLine
+            {
+                ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                CocktailId = reader.IsDBNull(reader.GetOrdinal("CocktailId"))
+                    ? null : reader.GetInt32(reader.GetOrdinal("CocktailId")),
+                FoodId = reader.IsDBNull(reader.GetOrdinal("FoodId"))
+                    ? null : reader.GetInt32(reader.GetOrdinal("FoodId"))
+            });
+        }
+
+        return ordersByGroup.Values.ToList();
+    }
+
+    public bool MarkOrderCompleted(int orderGroupId)
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"UPDATE [Order]
+                                SET IsCompleted = 1
+                                WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
+                                  AND COALESCE(IsCompleted, 0) = 0";
+        AddParameter(command, "@OrderGroupId", DbType.Int32, orderGroupId);
+
+        return command.ExecuteNonQuery() > 0;
+    }
 
     public void CreateOrders(IReadOnlyCollection<Order> orders)
     {

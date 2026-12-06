@@ -20,6 +20,10 @@ namespace Himmelbar.Models
 
         public int OrderGroupId { get; set; }
 
+        public string CustomerName { get; set; } = "";
+
+        public bool IsCompleted { get; set; }
+
         public List<OrderLine> Items { get; set; } = new();
     }
 }

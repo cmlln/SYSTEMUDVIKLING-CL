@@ -15,4 +15,14 @@ public class OrderService
     {
         orderRepo.CreateOrders(orders);
     }
+
+    public List<Order> GetAllOrders()
+    {
+        return orderRepo.GetAllOrders();
+    }
+
+    public bool MarkOrderCompleted(int orderGroupId)
+    {
+        return orderRepo.MarkOrderCompleted(orderGroupId);
+    }
 }
