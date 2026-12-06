@@ -254,7 +254,19 @@ public class CustomerRepo
 
         using IDbCommand command = connection.CreateCommand();
 
-        command.CommandText = "SELECT * FROM [ORDER] WHERE _customerId = @CustomerId";
+        command.CommandText = @"SELECT COALESCE(o.OrderGroupId, o.Ordernumber) AS OrderGroupId,
+                                       o.Ordernumber AS OrderNumber,
+                                       o.Tablenumber AS TableNumber,
+                                       o._customerId AS CustomerId,
+                                       o._cocktailId AS CocktailId,
+                                       o._foodId AS FoodId,
+                                       COALESCE(b.Name || CASE WHEN f.Name IS NOT NULL THEN ', ' || f.Name ELSE '' END,
+                                                f.Name, 'Ukendt vare') AS ProductName
+                                FROM [Order] o
+                                LEFT JOIN Beverage b ON b.BeverageId = o._cocktailId
+                                LEFT JOIN Food f ON f.FoodId = o._foodId
+                                WHERE o._customerId = @CustomerId
+                                ORDER BY OrderGroupId DESC, o.Ordernumber ASC";
 
 
         IDbDataParameter customerIdParameter = command.CreateParameter();
@@ -265,33 +277,33 @@ public class CustomerRepo
 
         using IDataReader reader = command.ExecuteReader();
 
-        //While løkke der kører så længe der er rækker
+        Dictionary<int, Order> ordersByGroup = new();
         while (reader.Read())
         {
-            int orderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber"));
-            int tableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber"));
-            
-            int? employeeId = reader.IsDBNull(reader.GetOrdinal("_employeeId"))
-                ? null : reader.GetInt32(reader.GetOrdinal("_employeeId"));
+            int groupId = reader.GetInt32(reader.GetOrdinal("OrderGroupId"));
+            if (!ordersByGroup.TryGetValue(groupId, out Order? order))
+            {
+                order = new Order
+                {
+                    OrderGroupId = groupId,
+                    OrderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber")),
+                    TableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber")),
+                    CustomerId = reader.GetInt32(reader.GetOrdinal("CustomerId"))
+                };
+                ordersByGroup.Add(groupId, order);
+            }
 
-            int? cocktailId = reader.IsDBNull(reader.GetOrdinal("_cocktailId"))
-                ? null : reader.GetInt32(reader.GetOrdinal("_cocktailId"));
-
-            int? foodId = reader.IsDBNull(reader.GetOrdinal("_foodId"))
-                    ? null : reader.GetInt32(reader.GetOrdinal("_foodId"));
-
-            //Opretter en ny instans med de hentede værdier
-            Order order = new Order();
-            order.OrderNumber = orderNumber;
-            order.TableNumber = tableNumber;
-            order.CustomerId = customerId;
-            order.EmployeeId = employeeId;
-            order.CocktailId = cocktailId;
-            order.FoodId = foodId;
-
-            //Tilføjer til listen
-            orders.Add(order);
+            order.Items.Add(new OrderLine
+            {
+                ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                CocktailId = reader.IsDBNull(reader.GetOrdinal("CocktailId"))
+                    ? null : reader.GetInt32(reader.GetOrdinal("CocktailId")),
+                FoodId = reader.IsDBNull(reader.GetOrdinal("FoodId"))
+                    ? null : reader.GetInt32(reader.GetOrdinal("FoodId"))
+            });
         }
+
+        orders.AddRange(ordersByGroup.Values);
         return orders;
     }
 }       

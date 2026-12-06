@@ -3,6 +3,7 @@
 @using System.Security.Claims
 @using Himmelbar.Models
 @inject CustomerService customerService
+@inject OrderService orderService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
@@ -51,8 +52,23 @@
                         @foreach (var order in previousOrders)
                         {
                             <li class="list-group-item px-0">
-                                <strong>Bestilling #@order.OrderNumber</strong>
-                                <span class="text-muted ms-2">Bord @order.TableNumber</span>
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <strong>Bestilling #@order.OrderNumber</strong>
+                                        <span class="text-muted ms-2">Bord @order.TableNumber</span>
+                                        <ul class="mb-0 mt-1">
+                                            @foreach (var item in order.Items)
+                                            {
+                                                <li>@item.ProductName</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                            @onclick="() => Reorder(order.OrderNumber)"
+                                            disabled="@isReordering">
+                                        Bestil igen
+                                    </button>
+                                </div>
                             </li>
                         }
                     </ul>
@@ -94,6 +110,8 @@
     private List<Order> previousOrders = new();
     private string message = "";
     private bool confirmDelete;
+    private bool isReordering;
+    private int? authenticatedCustomerId;
 
     protected override async Task OnInitializedAsync()
     {
@@ -108,6 +126,7 @@
             return;
         }
 
+        authenticatedCustomerId = customerId;
         customer = customerService.GetCustomerById(customerId);
         if (customer is null)
         {
@@ -116,6 +135,47 @@
         else
         {
             previousOrders = customerService.GetOrdersbyCostomerId(customerId).ToList();
+        }
+    }
+
+    private void Reorder(int orderNumber)
+    {
+        if (isReordering || authenticatedCustomerId is not int customerId)
+        {
+            return;
+        }
+
+        var previousOrder = previousOrders.FirstOrDefault(order => order.OrderNumber == orderNumber);
+        if (previousOrder is null)
+        {
+            message = "Bestillingen blev ikke fundet.";
+            return;
+        }
+
+        if (previousOrder.Items.Count == 0)
+        {
+            message = "Denne bestilling indeholder varer, der ikke kan bestilles igen.";
+            return;
+        }
+
+        isReordering = true;
+        try
+        {
+            var newOrderItems = previousOrder.Items.Select(item => new Order
+            {
+                TableNumber = previousOrder.TableNumber,
+                CustomerId = customerId,
+                CocktailId = item.CocktailId,
+                FoodId = item.FoodId
+            }).ToList();
+            orderService.CreateOrders(newOrderItems);
+
+            previousOrders = customerService.GetOrdersbyCostomerId(customerId).ToList();
+            message = $"Bestilling #{orderNumber} er sendt til baren.";
+        }
+        finally
+        {
+            isReordering = false;
         }
     }
 

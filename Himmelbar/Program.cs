@@ -42,6 +42,10 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<OrderRepo>().InitializeOrderGroups();
+}
 AddLogoutEndpoint(app);
 
 app.MapPost("/account/login", async (HttpContext context, CustomerRepo customerRepository) =>

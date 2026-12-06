@@ -14,6 +14,38 @@ public class OrderRepo
         this.dbFactory = dbFactory;
     }
 
+    public void InitializeOrderGroups()
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+
+        using IDbCommand schemaCommand = connection.CreateCommand();
+        schemaCommand.CommandText = "PRAGMA table_info([Order]);";
+        bool hasOrderGroupId = false;
+        using (IDataReader reader = schemaCommand.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                if (string.Equals(reader.GetString(reader.GetOrdinal("name")), "OrderGroupId", StringComparison.OrdinalIgnoreCase))
+                {
+                    hasOrderGroupId = true;
+                    break;
+                }
+            }
+        }
+
+        if (!hasOrderGroupId)
+        {
+            using IDbCommand alterCommand = connection.CreateCommand();
+            alterCommand.CommandText = "ALTER TABLE [Order] ADD COLUMN OrderGroupId INTEGER;";
+            alterCommand.ExecuteNonQuery();
+        }
+
+        using IDbCommand updateCommand = connection.CreateCommand();
+        updateCommand.CommandText = "UPDATE [Order] SET OrderGroupId = Ordernumber WHERE OrderGroupId IS NULL;";
+        updateCommand.ExecuteNonQuery();
+    }
+
     /// <summary>
     /// CRUD: create af order i db.
     /// </summary>
@@ -124,15 +156,16 @@ public class OrderRepo
                 throw new ArgumentOutOfRangeException(nameof(orders), "Table numbers must be between 1 and 100.");
             }
 
-            if (order.CustomerId <= 0 || order.CocktailId.HasValue == order.FoodId.HasValue)
+            if (order.CustomerId <= 0 || (!order.CocktailId.HasValue && !order.FoodId.HasValue))
             {
-                throw new ArgumentException("Each order item must have a customer and exactly one product.", nameof(orders));
+                throw new ArgumentException("Each order item must have a customer and at least one product.", nameof(orders));
             }
         }
 
         using IDbConnection connection = dbFactory.CreateConnection();
         connection.Open();
         using IDbTransaction transaction = connection.BeginTransaction();
+        int? orderGroupId = null;
 
         foreach (var order in orders)
         {
@@ -148,6 +181,22 @@ public class OrderRepo
             AddParameter(command, "@CocktailId", DbType.Int32, order.CocktailId);
             AddParameter(command, "@FoodId", DbType.Int32, order.FoodId);
             command.ExecuteNonQuery();
+
+            using IDbCommand idCommand = connection.CreateCommand();
+            idCommand.Transaction = transaction;
+            idCommand.CommandText = "SELECT last_insert_rowid();";
+            int insertedOrderNumber = Convert.ToInt32(idCommand.ExecuteScalar());
+            if (orderGroupId is null)
+            {
+                orderGroupId = insertedOrderNumber;
+            }
+
+            using IDbCommand groupCommand = connection.CreateCommand();
+            groupCommand.Transaction = transaction;
+            groupCommand.CommandText = "UPDATE [Order] SET OrderGroupId = @OrderGroupId WHERE Ordernumber = @OrderNumber;";
+            AddParameter(groupCommand, "@OrderGroupId", DbType.Int32, orderGroupId.Value);
+            AddParameter(groupCommand, "@OrderNumber", DbType.Int32, insertedOrderNumber);
+            groupCommand.ExecuteNonQuery();
         }
 
         transaction.Commit();

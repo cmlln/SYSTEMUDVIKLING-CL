@@ -17,5 +17,9 @@ namespace Himmelbar.Models
         public int? CocktailId { get; set; }
 
         public int? FoodId { get; set; }
+
+        public int OrderGroupId { get; set; }
+
+        public List<OrderLine> Items { get; set; } = new();
     }
 }
