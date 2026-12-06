@@ -27,6 +27,15 @@
             </div>
         }
 
+        @if (isOwner)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="admin">
+                    <span class="bi bi-circle-fill-nav-menu " aria-hidden="true"></span> Admin side
+                </NavLink>
+            </div>
+        }
+
         @if (isStaff)
         {
             <div class="nav-item px-3">
@@ -68,6 +77,7 @@
 @code {
     private bool isAuthenticated;
     private bool isCustomer;
+    private bool isOwner;
     private bool isStaff;
 
     protected override async Task OnInitializedAsync()
@@ -75,7 +85,8 @@
         var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
         isAuthenticated = user.Identity?.IsAuthenticated == true;
         isCustomer = user.IsInRole("Customer");
-        isStaff = user.IsInRole("Owner") || user.IsInRole("Employee");
+        isOwner = user.IsInRole("Owner");
+        isStaff = isOwner || user.IsInRole("Employee");
     }
 }
 
