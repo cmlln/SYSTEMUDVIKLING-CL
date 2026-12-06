@@ -10,6 +10,16 @@
 <div class="container my-5">
     <h1 class="mb-4">Menu</h1>
 
+    <div class="mb-4" style="max-width: 20rem;">
+        <label for="table-number" class="form-label">Vælg bordnummer</label>
+        <select id="table-number" class="form-select" @bind="currentOrder.TableNumber" required>
+            @foreach (var tableNumber in Enumerable.Range(1, 100))
+            {
+                <option value="@tableNumber">Bord @tableNumber</option>
+            }
+        </select>
+    </div>
+
     <section class="mb-5" aria-labelledby="beverages-heading">
         <h2 id="beverages-heading" class="mb-3">Drikkevarer</h2>
         @if (beverages.Count > 0)
@@ -70,6 +80,7 @@
     {
         <section class="mt-5" aria-labelledby="current-order-heading">
             <h2 id="current-order-heading" class="mb-3">Din bestilling</h2>
+            <p>Bord @currentOrder.TableNumber</p>
             <ul class="list-group">
                 @foreach (var item in orderItems)
                 {
@@ -91,6 +102,7 @@
     private List<Beverage> beverages = new();
     private List<Food> foods = new();
     private List<(string Name, decimal Price)> orderItems = new();
+    private Order currentOrder = new() { TableNumber = 1 };
 
     protected override void OnInitialized()
     {
