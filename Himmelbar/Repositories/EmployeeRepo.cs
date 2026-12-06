@@ -41,6 +41,28 @@ public class EmployeeRepo
             : null;
     }
 
+    public List<EmployeeDirectoryEntry> ReadEmployeesForAdmin()
+    {
+        List<EmployeeDirectoryEntry> employees = new();
+
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT EmployeeId, Name, Username FROM Employee ORDER BY EmployeeId";
+
+        using IDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            employees.Add(new EmployeeDirectoryEntry(
+                reader.GetInt32(reader.GetOrdinal("EmployeeId")),
+                reader.GetString(reader.GetOrdinal("Name")),
+                reader.GetString(reader.GetOrdinal("Username"))));
+        }
+
+        return employees;
+    }
+
     public List<Employee> ReadEmployee()
     {
         List<Employee> employees = new List<Employee>();

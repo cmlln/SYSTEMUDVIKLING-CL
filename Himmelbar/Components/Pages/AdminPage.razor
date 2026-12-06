@@ -1,9 +1,55 @@
 ﻿@page "/admin"
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize(Roles = "Owner")]
+@inject EmployeeService employeeService
 
-<h3>Admin side</h3>
+<PageTitle>Admin</PageTitle>
+
+<div class="container my-5">
+    <h1>Admin side</h1>
+
+    <section class="card shadow-sm border-0 rounded-4 mt-4" aria-labelledby="employees-heading">
+        <div class="card-header bg-white py-4 border-bottom-0">
+            <h2 id="employees-heading" class="h4 card-title m-0 text-dark fw-bold">Medarbejdere</h2>
+        </div>
+        <div class="card-body">
+            @if (employees.Count == 0)
+            {
+                <p class="mb-0">Der er ingen medarbejdere i databasen.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Medarbejder-ID</th>
+                                <th scope="col">Navn</th>
+                                <th scope="col">Brugernavn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var employee in employees)
+                            {
+                                <tr>
+                                    <td>@employee.EmployeeId</td>
+                                    <td>@employee.Name</td>
+                                    <td>@employee.Username</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+</div>
 
 @code {
+    private List<EmployeeDirectoryEntry> employees = new();
 
+    protected override void OnInitialized()
+    {
+        employees = employeeService.GetEmployeesForAdmin();
+    }
 }

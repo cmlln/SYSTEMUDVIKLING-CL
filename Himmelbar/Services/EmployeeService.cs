@@ -16,5 +16,10 @@ namespace Himmelbar.Services
         {
             return employeeRepo.ReadEmployeeProfile(employeeId);
         }
+
+        public List<EmployeeDirectoryEntry> GetEmployeesForAdmin()
+        {
+            return employeeRepo.ReadEmployeesForAdmin();
+        }
     }
 }

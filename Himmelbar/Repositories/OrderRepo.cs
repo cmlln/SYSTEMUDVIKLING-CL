@@ -47,9 +47,16 @@ public class OrderRepo
             alterCommand.ExecuteNonQuery();
         }
 
-        using IDbCommand updateCommand = connection.CreateCommand();
-        updateCommand.CommandText = "UPDATE [Order] SET OrderGroupId = Ordernumber WHERE OrderGroupId IS NULL;";
-        updateCommand.ExecuteNonQuery();
+        using IDbCommand checkCommand = connection.CreateCommand();
+        checkCommand.CommandText = "SELECT EXISTS (SELECT 1 FROM [Order] WHERE OrderGroupId IS NULL);";
+        bool hasUnassignedOrderGroups = Convert.ToInt32(checkCommand.ExecuteScalar()) != 0;
+
+        if (hasUnassignedOrderGroups)
+        {
+            using IDbCommand updateCommand = connection.CreateCommand();
+            updateCommand.CommandText = "UPDATE [Order] SET OrderGroupId = Ordernumber WHERE OrderGroupId IS NULL;";
+            updateCommand.ExecuteNonQuery();
+        }
     }
 
     /// <summary>
