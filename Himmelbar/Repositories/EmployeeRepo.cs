@@ -19,6 +19,28 @@ public class EmployeeRepo
     /// CRUD:read af employee i db.
     /// </summary>
     /// <returns>List med employees</returns>
+    public EmployeeProfile? ReadEmployeeProfile(int employeeId)
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT EmployeeId, Name FROM Employee WHERE EmployeeId = @EmployeeId";
+
+        IDbDataParameter employeeIdParameter = command.CreateParameter();
+        employeeIdParameter.ParameterName = "@EmployeeId";
+        employeeIdParameter.DbType = DbType.Int32;
+        employeeIdParameter.Value = employeeId;
+        command.Parameters.Add(employeeIdParameter);
+
+        using IDataReader reader = command.ExecuteReader();
+        return reader.Read()
+            ? new EmployeeProfile(
+                reader.GetInt32(reader.GetOrdinal("EmployeeId")),
+                reader.GetString(reader.GetOrdinal("Name")))
+            : null;
+    }
+
     public List<Employee> ReadEmployee()
     {
         List<Employee> employees = new List<Employee>();

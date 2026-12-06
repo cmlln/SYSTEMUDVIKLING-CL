@@ -1,10 +1,72 @@
 ﻿@page "/staff"
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @attribute [Authorize(Roles = "Owner,Employee")]
 @rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject EmployeeService employeeService
 
+<PageTitle>Staff</PageTitle>
 
 <div class="container my-5">
     <h1>Medarbejder oversigt</h1>
+
+    @if (isEmployee && employeeProfile is not null)
+    {
+        <section class="card shadow-sm border-0 rounded-4 mt-4" aria-labelledby="staff-profile-heading">
+            <div class="card-header bg-white py-4 border-bottom-0">
+                <h2 id="staff-profile-heading" class="h4 card-title m-0 text-dark fw-bold">Din medarbejderprofil</h2>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Medarbejder-ID</dt>
+                    <dd class="col-sm-9">@employeeProfile.EmployeeId</dd>
+                    <dt class="col-sm-3">Navn</dt>
+                    <dd class="col-sm-9">@employeeProfile.Name</dd>
+                </dl>
+            </div>
+        </section>
+    }
+    else if (isOwner)
+    {
+        <section class="card shadow-sm border-0 rounded-4 mt-4" aria-labelledby="owner-profile-heading">
+            <div class="card-header bg-white py-4 border-bottom-0">
+                <h2 id="owner-profile-heading" class="h4 card-title m-0 text-dark fw-bold">Ejerprofil</h2>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Rolle</dt>
+                    <dd class="col-sm-9">Ejer / administrator</dd>
+                    <dt class="col-sm-3">Brugernavn</dt>
+                    <dd class="col-sm-9">@userName</dd>
+                </dl>
+            </div>
+        </section>
+    }
+    else if (isEmployee)
+    {
+        <p role="status">Medarbejderprofilen blev ikke fundet.</p>
+    }
 </div>
+
+@code {
+    private EmployeeProfile? employeeProfile;
+    private string? userName;
+    private bool isEmployee;
+    private bool isOwner;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        userName = user.Identity?.Name;
+        isEmployee = user.IsInRole("Employee");
+        isOwner = user.IsInRole("Owner");
+
+        if (isEmployee && int.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var employeeId))
+        {
+            employeeProfile = employeeService.GetEmployeeProfileById(employeeId);
+        }
+    }
+}
 
