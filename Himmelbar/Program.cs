@@ -119,6 +119,6 @@ app.Run();
 
 static void AddLogoutEndpoint(WebApplication app)
 {
-    app.MapPost("/account/logout", async (HttpContext context) => { await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme); return Results.Redirect("/"); });
-    app.MapGet("/account/logout", async (HttpContext context) => { await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme); return Results.Redirect("/login"); });
+    app.MapPost("/account/logout", async (HttpContext context) => { await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme); return Results.Redirect("/menu"); });
+    app.MapGet("/account/logout", async (HttpContext context) => { await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme); return Results.Redirect("/menu"); });
 }
