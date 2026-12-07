@@ -58,49 +58,7 @@ public class OrderRepo
             updateCommand.ExecuteNonQuery();
         }
     }
-
-    /// <summary>
-    /// CRUD: create af order i db.
-    /// </summary>
-
-
-    /* public void CreateOrder(Order order)
-    {
-        using IDbConnection connection = dbFactory.CreateConnection();
-
-        connection.Open();
-
-        using IDbCommand command = connection.CreateCommand();
-
-        command.CommandText = @"INSERT INTO Order(OrderNumber, TableNumber, CustomerId, EmployeeId) Values (@OrderNumber, @TableNumber, @CustomerId, @EmployeeId)";
-
-        IDbDataParameter orderNumberParameter = command.CreateParameter();
-        orderNumberParameter.ParameterName = "@OrderNumber";
-        orderNumberParameter.DbType = DbType.Int32;
-        orderNumberParameter.Value = order.OrderNumber;
-        command.Parameters.Add(orderNumberParameter);
-
-        IDbDataParameter tableNumberParameter = command.CreateParameter();
-        tableNumberParameter.ParameterName = "@TableNumber";
-        tableNumberParameter.DbType = DbType.Int32;
-        tableNumberParameter.Value = order.TableNumber;
-        command.Parameters.Add(tableNumberParameter);
-
-        IDbDataParameter customerIdParameter = command.CreateParameter();
-        customerIdParameter.ParameterName = "@CustomerId";
-        customerIdParameter.DbType = DbType.Int32;
-        customerIdParameter.Value = order.CustomerId;
-        command.Parameters.Add(customerIdParameter);
-
-        IDbDataParameter employeeIdParameter = command.CreateParameter();
-        employeeIdParameter.ParameterName = "@EmployeeId";
-        employeeIdParameter.DbType = DbType.Int32;
-        employeeIdParameter.Value = order.EmployeeId;
-        command.Parameters.Add(employeeIdParameter);
-
-        command.ExecuteNonQuery();
-    } */
-
+       
     /// <summary>
     /// CRUD:read af order i db.
     /// </summary>
@@ -116,7 +74,6 @@ public class OrderRepo
         using IDbCommand command = connection.CreateCommand();
 
         command.CommandText = "SELECT * FROM ORDER WHERE CustomerId = CustomerId";
-
 
         IDbDataParameter customerIdParameter = command.CreateParameter();
         customerIdParameter.ParameterName = "@CustomerId";

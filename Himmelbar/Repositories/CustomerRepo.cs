@@ -199,50 +199,7 @@ public class CustomerRepo
         command.Parameters.Add(CustomerIdParameter);
 
         command.ExecuteNonQuery();
-    }
-
-    /// <summary>
-    /// CRUD: read af orders i db ud fra customerId.
-    /// </summary>
-    /// <returns>List med orders</returns>
-    /*public List<Order> GetOrdersById(int customerId)
-    {
-        List<Order> orders = new List<Order>();
-
-        using IDbConnection connection = dbFactory.CreateConnection();
-
-        connection.Open();
-
-        using IDbCommand command = connection.CreateCommand();
-
-        command.CommandText = @"SELECT * FROM [Order] WHERE CustomerId = @CustomerId";
-
-        IDbDataParameter idParameter = command.CreateParameter();
-        idParameter.ParameterName = "@CustomerId";
-        idParameter.DbType = DbType.Int32;
-        idParameter.Value = customerId;
-        command.Parameters.Add(idParameter);
-
-        using IDataReader reader = command.ExecuteReader();
-
-        while (reader.Read())
-        {
-            Order order = new Order();
-
-            int orderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber"));
-            int tableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber"));
-            int _customerId = reader.GetInt32(reader.GetOrdinal("CustomerId"));
-            int employeeId = reader.GetInt32(reader.GetOrdinal("EmployeeId"));
-
-            order.OrderNumber = orderNumber;
-            order.TableNumber = tableNumber;
-            order.CustomerId = _customerId;
-            order.EmployeeId = employeeId;
-
-            orders.Add(order);
-        }
-        return orders;
-    }*/
+    }   
 
     public List<Order> GetOrdersbyCostomerId(int customerId)
     {
