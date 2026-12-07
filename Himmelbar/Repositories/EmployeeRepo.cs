@@ -41,6 +41,7 @@ public class EmployeeRepo
             : null;
     }
 
+    //Admin funktion til at læse alle employees fra databasen og returnere dem som en liste af EmployeeDirectoryEntry objekter
     public List<EmployeeDirectoryEntry> ReadEmployeesForAdmin()
     {
         List<EmployeeDirectoryEntry> employees = new();
@@ -63,6 +64,7 @@ public class EmployeeRepo
         return employees;
     }
 
+    //Funktion til at læse alle employees fra databasen og returnere dem som en liste af Employee objekter
     public List<Employee> ReadEmployee()
     {
         List<Employee> employees = new List<Employee>();
