@@ -38,7 +38,7 @@ namespace Himmelbar.Repositories
                 int stock = reader.GetInt32(reader.GetOrdinal("Stock"));
                 int warehouseId = reader.GetInt32(reader.GetOrdinal("WarehouseId"));
                 string name = reader.GetString(reader.GetOrdinal("Name"));
-                int ingredientId = reader.GetInt32(reader.GetOrdinal("IngredientId"));
+                int ingredientId = reader.GetInt32(reader.GetOrdinal("_ingredientId"));
 
                 //Opretter en ny instans med de hentede værdier
                 Warehouse warehouse = new Warehouse();

@@ -1,8 +1,58 @@
 ﻿@page "/warehouse"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Owner,Employee")]
 @rendermode InteractiveServer
+@inject WarehouseService warehouseService
 
-<h3>Lageroversigt</h3>
+<PageTitle>Lageroversigt</PageTitle>
+
+<div class="container my-5">
+    <h1>Lageroversigt</h1>
+
+    <section class="card shadow-sm border-0 rounded-4 mt-4" aria-labelledby="warehouse-stock-heading">
+        <div class="card-header bg-white py-4 border-bottom-0">
+            <h2 id="warehouse-stock-heading" class="h4 card-title m-0 text-dark fw-bold">Oversigt over lagerbeholdning</h2>
+        </div>
+        <div class="card-body">
+            @if (warehouseStock.Count == 0)
+            {
+                <p class="mb-0">Der er ingen varer på lager.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Varenavn</th>
+                                @* <th scope="col">Ingrediens ID</th> *@
+                                <th scope="col">Lager ID</th> 
+                                <th scope="col">Antal på lager</th>                                                               
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in warehouseStock)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    @*  <td>@item.ingredientId</td> *@
+                                    <td>@item.WarehouseId</td>
+                                    <td>@item.Stock</td>                                                                    
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+</div>
 
 @code {
+    private List<Warehouse> warehouseStock = new();
 
+    protected override void OnInitialized()
+    {
+        warehouseStock = warehouseService.SeeStock();
+    }
 }

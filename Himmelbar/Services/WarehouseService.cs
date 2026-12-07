@@ -11,7 +11,7 @@ public class WarehouseService
         this.warehouseRepo = warehouseRepo;
     }
 
-    public List<Warehouse> SeeStock(int stock, int warehouseId, string name, int ingredientId)
+    public List<Warehouse> SeeStock()
     {
         return warehouseRepo.ReadWarehouse();
     }
