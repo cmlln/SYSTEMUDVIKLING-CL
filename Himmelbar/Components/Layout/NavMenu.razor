@@ -17,7 +17,7 @@
                 <span class="bi bi-circle-fill-nav-menu" aria-hidden="true"></span> Menu
             </NavLink>
         </div>
-        
+        @*  Rettigheder: customer *@
         @if (isCustomer)
         {
             <div class="nav-item px-3">
@@ -26,7 +26,7 @@
                 </NavLink>
             </div>
         }
-
+       @*  Rettigheder: owner *@
         @if (isOwner)
         {
             <div class="nav-item px-3">
@@ -35,7 +35,7 @@
                 </NavLink>
             </div>
         }
-
+        @*  Rettigheder: personale *@
         @if (isStaff)
         {
             <div class="nav-item px-3">
@@ -53,7 +53,7 @@
                 </NavLink>
             </div>
         }
-       
+        @*  Rettigheder: autentificeret/logget ind *@
         @if (isAuthenticated)
         {
             <div class="nav-item px-3">
@@ -70,7 +70,7 @@
                 </NavLink>
             </div>
         }
-
+        @*  Rettigheder: ikke autentificeret/ikke logget ind *@
         @if (!isAuthenticated)
         {
             <div class="nav-item px-3">
