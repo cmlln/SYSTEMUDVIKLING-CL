@@ -20,5 +20,4 @@ public class WarehouseService
     {
         warehouseRepo.UpdateWarehouse(stock, warehouseId, name, ingredientId);
     }
-
 }

@@ -29,6 +29,9 @@ builder.Services.AddScoped<OrderRepo>();
 builder.Services.AddScoped<BeverageService>();
 builder.Services.AddScoped<FoodService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<Warehouse>();
+builder.Services.AddScoped<WarehouseRepo>();
+builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddSingleton<IDbFactory>(new SQLiteDatabaseFactory(connectionstring));
 
 //Authentication
