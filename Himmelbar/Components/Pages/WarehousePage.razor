@@ -24,9 +24,9 @@
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th scope="col">Varenavn</th>
                                 @* <th scope="col">Ingrediens ID</th> *@
-                                <th scope="col">Lager ID</th> 
+                                <th scope="col">Lager ID</th>
+                                <th scope="col">Varenavn</th>                               
                                 <th scope="col">Antal på lager</th>                                                               
                             </tr>
                         </thead>
@@ -34,9 +34,9 @@
                             @foreach (var item in warehouseStock)
                             {
                                 <tr>
-                                    <td>@item.Name</td>
                                     @*  <td>@item.ingredientId</td> *@
                                     <td>@item.WarehouseId</td>
+                                    <td>@item.Name</td>                                  
                                     <td>@item.Stock</td>                                                                    
                                 </tr>
                             }
