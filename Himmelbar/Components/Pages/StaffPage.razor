@@ -19,17 +19,19 @@
     @if (isEmployee || isOwner)
     {
         <section class="border rounded p-3 mb-4 bg-light" aria-label="Beskeder" aria-live="polite">
-            @if (!string.IsNullOrEmpty(newOrderMessage))
-            {
-                <p class="alert alert-info mb-2" role="status">@newOrderMessage</p>
-            }
-            @if (!string.IsNullOrEmpty(completionMessage))
-            {
-                <p class="alert alert-success mb-0" role="status">@completionMessage</p>
-            }
-            @if (string.IsNullOrEmpty(newOrderMessage) && string.IsNullOrEmpty(completionMessage))
+            @if (staffMessages.Count == 0)
             {
                 <p class="text-muted mb-0">Ingen nye beskeder.</p>
+            }
+            else
+            {
+                @foreach (var staffMessage in staffMessages)
+                {
+                    <div class="alert @staffMessage.CssClass d-flex justify-content-between align-items-center gap-3 mb-2" role="status">
+                        <span>@staffMessage.Text</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => DismissMessage(staffMessage.Id)">OK</button>
+                    </div>
+                }
             }
         </section>
     }
@@ -117,9 +119,8 @@
 @code {
     private EmployeeProfile? employeeProfile;
     private List<Order> barOrders = new();
+    private List<StaffMessage> staffMessages = new();
     private string? userName;
-    private string newOrderMessage = "";
-    private string completionMessage = "";
     private bool isCompletingOrder;
     private bool isEmployee;
     private bool isOwner;
@@ -150,7 +151,14 @@
         _ = InvokeAsync(() =>
         {
             barOrders = orderService.GetAllOrders();
-            newOrderMessage = $"Ny bestilling #{notification.OrderGroupId} er modtaget.";
+            if (staffMessages.All(message => message.OrderGroupId != notification.OrderGroupId))
+            {
+                staffMessages.Add(new StaffMessage(
+                    Guid.NewGuid(),
+                    notification.OrderGroupId,
+                    $"Ny bestilling #{notification.OrderGroupId} er modtaget.",
+                    "alert-info"));
+            }
             StateHasChanged();
         });
     }
@@ -158,6 +166,16 @@
     public void Dispose()
     {
         orderObserver.Unsubscribe(this);
+    }
+
+    private void DismissMessage(Guid messageId)
+    {
+        staffMessages.RemoveAll(message => message.Id == messageId);
+    }
+
+    private void AddStaffMessage(string text, string cssClass)
+    {
+        staffMessages.Add(new StaffMessage(Guid.NewGuid(), null, text, cssClass));
     }
 
     private void MarkOrderCompleted(int orderGroupId)
@@ -172,22 +190,24 @@
         {
             if (!orderService.MarkOrderCompleted(orderGroupId))
             {
-                completionMessage = "Bestillingen kunne ikke findes eller er allerede færdig.";
+                AddStaffMessage("Bestillingen kunne ikke findes eller er allerede færdig.", "alert-warning");
                 barOrders = orderService.GetAllOrders();
                 return;
             }
 
             barOrders = orderService.GetAllOrders();
-            completionMessage = "Bestillingen er på vej til bordet.";
+            AddStaffMessage($"Bestillingen #{orderGroupId} er på vej til bordet.", "alert-success");
         }
         catch (InvalidOperationException exception)
         {
-            completionMessage = exception.Message;
+            AddStaffMessage(exception.Message, "alert-danger");
         }
         finally
         {
             isCompletingOrder = false;
         }
     }
+
+    private sealed record StaffMessage(Guid Id, int? OrderGroupId, string Text, string CssClass);
 }
 

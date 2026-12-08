@@ -12,6 +12,19 @@
 @rendermode InteractiveServer
 
 <div class="container my-5" style="max-width: 800px;">
+    @if (customer is not null && completionNotifications.Count > 0)
+    {
+        <section class="border rounded p-3 mb-4 bg-light" aria-label="Beskeder" aria-live="polite">
+            @foreach (var notification in completionNotifications)
+            {
+                <div class="alert alert-success d-flex justify-content-between align-items-center gap-3 mb-2" role="status">
+                    <span>Bestilling #@notification.OrderGroupId er færdig og klar.</span>
+                    <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => DismissCompletionNotification(notification.OrderGroupId)">OK</button>
+                </div>
+            }
+        </section>
+    }
+
     @if (customer is not null)
     {
         <section class="card shadow-sm border-0 rounded-4">
@@ -111,6 +124,7 @@
 @code {
     private Customer? customer;
     private List<Order> previousOrders = new();
+    private List<OrderNotification> completionNotifications = new();
     private string message = "";
     private bool confirmDelete;
     private bool isReordering;
@@ -152,7 +166,10 @@
 
         _ = InvokeAsync(() =>
         {
-            message = $"Bestilling #{notification.OrderGroupId} er færdig og klar.";
+            if (completionNotifications.All(item => item.OrderGroupId != notification.OrderGroupId))
+            {
+                completionNotifications.Add(notification);
+            }
             if (authenticatedCustomerId is int customerId)
             {
                 previousOrders = customerService.GetOrdersbyCostomerId(customerId).ToList();
@@ -164,6 +181,11 @@
     public void Dispose()
     {
         orderObserver.Unsubscribe(this);
+    }
+
+    private void DismissCompletionNotification(int orderGroupId)
+    {
+        completionNotifications.RemoveAll(item => item.OrderGroupId == orderGroupId);
     }
 
     private void Reorder(int orderNumber)

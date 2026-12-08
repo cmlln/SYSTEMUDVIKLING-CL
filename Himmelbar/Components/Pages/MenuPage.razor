@@ -21,13 +21,19 @@
     @if (authenticatedCustomerId.HasValue)
     {
         <section class="border rounded p-3 mb-4 bg-light" aria-label="Beskeder" aria-live="polite">
-            @if (!string.IsNullOrEmpty(completionNotification))
+            @if (completionNotifications.Count == 0)
             {
-                <p class="alert alert-success mb-0" role="status">@completionNotification</p>
+                <p class="text-muted mb-0">Ingen nye beskeder.</p>
             }
             else
             {
-                <p class="text-muted mb-0">Ingen nye beskeder.</p>
+                @foreach (var notification in completionNotifications)
+                {
+                    <div class="alert alert-success d-flex justify-content-between align-items-center gap-3 mb-2" role="status">
+                        <span>Bestilling #@notification.OrderGroupId er færdig og bliver leveret straks.</span>
+                        <button type="button" class="btn btn-sm btn-outline-success" @onclick="() => DismissCompletionNotification(notification.OrderGroupId)">OK</button>
+                    </div>
+                }
             }
         </section>
     }
@@ -138,7 +144,7 @@
     private List<OrderItem> orderItems = new();
     private Order currentOrder = new() { TableNumber = 1 };
     private string message = "";
-    private string completionNotification = "";
+    private List<OrderNotification> completionNotifications = new();
     private bool isSubmitting;
     private int? authenticatedCustomerId;
 
@@ -201,7 +207,10 @@
 
         _ = InvokeAsync(() =>
         {
-            completionNotification = $"Bestilling #{notification.OrderGroupId} er færdig og bliver leveret straks.";
+            if (completionNotifications.All(item => item.OrderGroupId != notification.OrderGroupId))
+            {
+                completionNotifications.Add(notification);
+            }
             StateHasChanged();
         });
     }
@@ -209,6 +218,11 @@
     public void Dispose()
     {
         orderObserver.Unsubscribe(this);
+    }
+
+    private void DismissCompletionNotification(int orderGroupId)
+    {
+        completionNotifications.RemoveAll(item => item.OrderGroupId == orderGroupId);
     }
 
     private async Task PlaceOrder()
