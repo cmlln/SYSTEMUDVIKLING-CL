@@ -148,7 +148,9 @@
         foods = foodService.GetAllFood().ToList();
 
         var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
-        if (int.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int customerId))
+        if (user.Identity?.IsAuthenticated == true &&
+            user.IsInRole("Customer") &&
+            int.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int customerId))
         {
             authenticatedCustomerId = customerId;
             orderObserver.Subscribe(this);

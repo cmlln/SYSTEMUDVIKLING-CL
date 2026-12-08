@@ -129,8 +129,8 @@
         orderObserver.Subscribe(this);
         var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
         userName = user.Identity?.Name;
-        isEmployee = user.IsInRole("Employee");
-        isOwner = user.IsInRole("Owner");
+        isEmployee = user.Identity?.IsAuthenticated == true && user.IsInRole("Employee");
+        isOwner = user.Identity?.IsAuthenticated == true && user.IsInRole("Owner");
 
         if (isEmployee && int.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var employeeId))
         {
