@@ -167,8 +167,9 @@ public class OrderRepo
         return ordersByGroup.Values.ToList();
     }
 
-    public bool MarkOrderCompleted(int orderGroupId)
+    public bool MarkOrderCompleted(int orderGroupId, out int customerId)
     {
+        customerId = 0;
         using IDbConnection connection = dbFactory.CreateConnection();
         connection.Open();
         using IDbTransaction transaction = connection.BeginTransaction();
@@ -178,7 +179,7 @@ public class OrderRepo
         using (IDbCommand orderCommand = connection.CreateCommand())
         {
             orderCommand.Transaction = transaction;
-            orderCommand.CommandText = @"SELECT _cocktailId, _foodId
+            orderCommand.CommandText = @"SELECT _cocktailId, _foodId, _customerId
                                          FROM [Order]
                                          WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
                                            AND COALESCE(IsCompleted, 0) = 0";
@@ -187,6 +188,10 @@ public class OrderRepo
             using IDataReader reader = orderCommand.ExecuteReader();
             while (reader.Read())
             {
+                if (customerId == 0 && !reader.IsDBNull(reader.GetOrdinal("_customerId")))
+                {
+                    customerId = reader.GetInt32(reader.GetOrdinal("_customerId"));
+                }
                 if (!reader.IsDBNull(reader.GetOrdinal("_cocktailId")))
                 {
                     beverageIds.Add(reader.GetInt32(reader.GetOrdinal("_cocktailId")));
@@ -239,12 +244,16 @@ public class OrderRepo
         return completed;
     }
 
-    public void CreateOrders(IReadOnlyCollection<Order> orders)
+    public int CreateOrders(IReadOnlyCollection<Order> orders)
     {
         ArgumentNullException.ThrowIfNull(orders);
         if (orders.Count == 0)
         {
             throw new ArgumentException("At least one order item is required.", nameof(orders));
+        }
+        if (orders.Select(order => order.CustomerId).Distinct().Count() != 1)
+        {
+            throw new ArgumentException("All items in an order group must belong to the same customer.", nameof(orders));
         }
 
         foreach (var order in orders)
@@ -298,6 +307,7 @@ public class OrderRepo
         }
 
         transaction.Commit();
+        return orderGroupId ?? throw new InvalidOperationException("The order group was not created.");
     }
 
     private static void AddParameter(IDbCommand command, string name, DbType type, object? value)

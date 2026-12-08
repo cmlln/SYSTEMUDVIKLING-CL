@@ -3,10 +3,13 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @attribute [Authorize(Roles = "Owner,Employee")]
+@implements IOrderObserver
+@implements IDisposable
 @rendermode InteractiveServer
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject EmployeeService employeeService
 @inject OrderService orderService
+@inject Observer orderObserver
 
 <PageTitle>Staff</PageTitle>
 
@@ -109,6 +112,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        orderObserver.Subscribe(this);
         var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
         userName = user.Identity?.Name;
         isEmployee = user.IsInRole("Employee");
@@ -120,6 +124,20 @@
         }
 
         barOrders = orderService.GetAllOrders();
+    }
+
+    public void Update(OrderNotification notification)
+    {
+        _ = InvokeAsync(() =>
+        {
+            barOrders = orderService.GetAllOrders();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        orderObserver.Unsubscribe(this);
     }
 
     private void MarkOrderCompleted(int orderGroupId)

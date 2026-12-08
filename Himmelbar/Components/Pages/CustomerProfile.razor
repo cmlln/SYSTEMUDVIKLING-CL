@@ -1,9 +1,12 @@
 ﻿@page "/customerprofile"
+@implements IOrderObserver
+@implements IDisposable
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
 @using Himmelbar.Models
 @inject CustomerService customerService
 @inject OrderService orderService
+@inject Observer orderObserver
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
@@ -127,6 +130,7 @@
         }
 
         authenticatedCustomerId = customerId;
+        orderObserver.Subscribe(this);
         customer = customerService.GetCustomerById(customerId);
         if (customer is null)
         {
@@ -136,6 +140,30 @@
         {
             previousOrders = customerService.GetOrdersbyCostomerId(customerId).ToList();
         }
+    }
+
+    public void Update(OrderNotification notification)
+    {
+        if (notification.Type != OrderNotificationType.Completed ||
+            notification.CustomerId != authenticatedCustomerId)
+        {
+            return;
+        }
+
+        _ = InvokeAsync(() =>
+        {
+            message = $"Bestilling #{notification.OrderGroupId} er færdig og klar.";
+            if (authenticatedCustomerId is int customerId)
+            {
+                previousOrders = customerService.GetOrdersbyCostomerId(customerId).ToList();
+            }
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        orderObserver.Unsubscribe(this);
     }
 
     private void Reorder(int orderNumber)

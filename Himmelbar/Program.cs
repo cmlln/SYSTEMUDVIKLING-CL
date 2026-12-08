@@ -26,6 +26,7 @@ builder.Services.AddScoped<OwnerService>();
 builder.Services.AddScoped<BeverageRepo>();
 builder.Services.AddScoped<FoodRepo>();
 builder.Services.AddScoped<OrderRepo>();
+builder.Services.AddSingleton<Observer>();
 builder.Services.AddScoped<BeverageService>();
 builder.Services.AddScoped<FoodService>();
 builder.Services.AddScoped<OrderService>();
