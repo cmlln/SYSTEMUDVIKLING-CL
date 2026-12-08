@@ -88,7 +88,7 @@ namespace Himmelbar.Repositories
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
             IDbConnection connection = transaction.Connection
-                ?? throw new InvalidOperationException("The stock update transaction has no open connection.");
+                ?? throw new InvalidOperationException("Manglende forbindelse.");
 
             List<(int IngredientId, int Amount)> ingredients = new();
             using (IDbCommand recipeCommand = connection.CreateCommand())
