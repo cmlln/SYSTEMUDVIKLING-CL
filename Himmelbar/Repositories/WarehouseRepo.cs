@@ -84,6 +84,75 @@ namespace Himmelbar.Repositories
             command.Parameters.Add(ingredientParameter);
         }
 
+        public bool CanMakeBeverage(int beverageId, int quantity = 1)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+
+            using IDbConnection connection = dbFactory.CreateConnection();
+            connection.Open();
+            using IDbCommand command = connection.CreateCommand();
+            command.CommandText = @"SELECT CASE WHEN
+                                       EXISTS (SELECT 1 FROM ConsistOf WHERE cocktail_id = @BeverageId)
+                                       AND NOT EXISTS (
+                                           SELECT 1
+                                           FROM (
+                                               SELECT ingredient_id, COUNT(*) * @Quantity AS AmountNeeded
+                                               FROM ConsistOf
+                                               WHERE cocktail_id = @BeverageId
+                                               GROUP BY ingredient_id
+                                           ) recipe
+                                           LEFT JOIN (
+                                               SELECT _ingredientId, SUM(Stock) AS Stock
+                                               FROM Warehouse
+                                               GROUP BY _ingredientId
+                                           ) warehouse ON warehouse._ingredientId = recipe.ingredient_id
+                                           WHERE warehouse._ingredientId IS NULL
+                                              OR warehouse.Stock < recipe.AmountNeeded
+                                       )
+                                       THEN 1 ELSE 0 END";
+            AddParameter(command, "@BeverageId", DbType.Int32, beverageId);
+            AddParameter(command, "@Quantity", DbType.Int32, quantity);
+            return Convert.ToInt32(command.ExecuteScalar()) == 1;
+        }
+
+        public bool CanOrderFood(int foodId, int quantity = 1)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+
+            using IDbConnection connection = dbFactory.CreateConnection();
+            connection.Open();
+            using IDbCommand command = connection.CreateCommand();
+            command.CommandText = @"SELECT COALESCE(SUM(warehouse.Stock), 0)
+                                    FROM Food food
+                                    JOIN Warehouse warehouse ON warehouse.Name = food.Name COLLATE NOCASE
+                                    WHERE food.FoodId = @FoodId";
+            AddParameter(command, "@FoodId", DbType.Int32, foodId);
+            return Convert.ToInt32(command.ExecuteScalar()) >= quantity;
+        }
+
+        public void UpdateFoodStock(IDbTransaction transaction, int foodId)
+        {
+            IDbConnection connection = transaction.Connection
+                ?? throw new InvalidOperationException("Manglende forbindelse.");
+            using IDbCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = @"UPDATE Warehouse
+                                    SET Stock = Stock - 1
+                                    WHERE WarehouseId = (
+                                        SELECT warehouse.WarehouseId
+                                        FROM Warehouse warehouse
+                                        JOIN Food food ON warehouse.Name = food.Name COLLATE NOCASE
+                                        WHERE food.FoodId = @FoodId AND warehouse.Stock > 0
+                                        ORDER BY warehouse.WarehouseId
+                                        LIMIT 1)";
+            AddParameter(command, "@FoodId", DbType.Int32, foodId);
+
+            if (command.ExecuteNonQuery() != 1)
+            {
+                throw new InvalidOperationException($"Snack {foodId} er udsolgt.");
+            }
+        }
+
         public void UpdateStock(IDbTransaction transaction, int beverageId, int quantity = 1)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);

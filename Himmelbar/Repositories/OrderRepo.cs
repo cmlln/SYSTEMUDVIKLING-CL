@@ -174,10 +174,11 @@ public class OrderRepo
         using IDbTransaction transaction = connection.BeginTransaction();
 
         List<int> beverageIds = new();
+        List<int> foodIds = new();
         using (IDbCommand orderCommand = connection.CreateCommand())
         {
             orderCommand.Transaction = transaction;
-            orderCommand.CommandText = @"SELECT _cocktailId
+            orderCommand.CommandText = @"SELECT _cocktailId, _foodId
                                          FROM [Order]
                                          WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
                                            AND COALESCE(IsCompleted, 0) = 0";
@@ -190,10 +191,14 @@ public class OrderRepo
                 {
                     beverageIds.Add(reader.GetInt32(reader.GetOrdinal("_cocktailId")));
                 }
+                if (!reader.IsDBNull(reader.GetOrdinal("_foodId")))
+                {
+                    foodIds.Add(reader.GetInt32(reader.GetOrdinal("_foodId")));
+                }
             }
         }
 
-        if (beverageIds.Count == 0)
+        if (beverageIds.Count == 0 && foodIds.Count == 0)
         {
             using IDbCommand existsCommand = connection.CreateCommand();
             existsCommand.Transaction = transaction;
@@ -211,6 +216,10 @@ public class OrderRepo
         foreach (int beverageId in beverageIds)
         {
             warehouseRepo.UpdateStock(transaction, beverageId);
+        }
+        foreach (int foodId in foodIds)
+        {
+            warehouseRepo.UpdateFoodStock(transaction, foodId);
         }
 
         using IDbCommand completeCommand = connection.CreateCommand();

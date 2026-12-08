@@ -16,6 +16,16 @@ public class WarehouseService
         return warehouseRepo.ReadWarehouse();
     }
 
+    public bool CanMakeBeverage(int beverageId, int quantity = 1)
+    {
+        return warehouseRepo.CanMakeBeverage(beverageId, quantity);
+    }
+
+    public bool CanOrderFood(int foodId, int quantity = 1)
+    {
+        return warehouseRepo.CanOrderFood(foodId, quantity);
+    }
+
     public void UpdateWarehouse(int stock, int warehouseId, string name, int ingredientId)
     {
         warehouseRepo.UpdateWarehouse(stock, warehouseId, name, ingredientId);

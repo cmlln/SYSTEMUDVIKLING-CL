@@ -8,6 +8,7 @@
 @inject BeverageService beverageService
 @inject FoodService foodService
 @inject OrderService orderService
+@inject WarehouseService warehouseService
 
 <PageTitle>Menu</PageTitle>
 
@@ -31,6 +32,7 @@
             <ul class="list-group">
                 @foreach (var beverage in beverages)
                 {
+                    bool canAddBeverage = CanAddBeverage(beverage);
                     <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
                         <div>
                             <h3 class="h5 mb-1">@beverage.Name</h3>
@@ -38,7 +40,8 @@
                         </div>
                         <div class="text-end">
                             <span class="d-block text-nowrap mb-2">@beverage.Price.ToString("0.00") kr.</span>
-                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => AddBeverageToOrder(beverage)">
+                            <button type="button" class="btn @(canAddBeverage ? "btn-primary" : "btn-secondary") btn-sm"
+                                    @onclick="() => AddBeverageToOrder(beverage)" disabled="@(!canAddBeverage)">
                                 Tilføj
                             </button>
                         </div>
@@ -59,6 +62,7 @@
             <ul class="list-group">
                 @foreach (var food in foods)
                 {
+                    bool canAddFood = CanAddFood(food);
                     <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
                         <div>
                             <h3 class="h5 mb-1">@food.Name</h3>
@@ -66,7 +70,8 @@
                         </div>
                         <div class="text-end">
                             <span class="d-block text-nowrap mb-2">@food.Price.ToString("0.00") kr.</span>
-                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => AddFoodToOrder(food)">
+                            <button type="button" class="btn @(canAddFood ? "btn-primary" : "btn-secondary") btn-sm"
+                                    @onclick="() => AddFoodToOrder(food)" disabled="@(!canAddFood)">
                                 Tilføj
                             </button>
                         </div>
@@ -124,14 +129,36 @@
         foods = foodService.GetAllFood().ToList();
     }
 
+    private bool CanAddBeverage(Beverage beverage)
+    {
+        int requestedQuantity = orderItems.Count(item => item.BeverageId == beverage.BeverageId) + 1;
+        return warehouseService.CanMakeBeverage(beverage.BeverageId, requestedQuantity);
+    }
+
+    private bool CanAddFood(Food food)
+    {
+        int requestedQuantity = orderItems.Count(item => item.FoodId == food.FoodId) + 1;
+        return warehouseService.CanOrderFood(food.FoodId, requestedQuantity);
+    }
+
     private void AddBeverageToOrder(Beverage beverage)
     {
+        if (!CanAddBeverage(beverage))
+        {
+            return;
+        }
+
         orderItems.Add(new OrderItem(beverage.Name, beverage.Price, beverage.BeverageId, null));
         message = "";
     }
 
     private void AddFoodToOrder(Food food)
     {
+        if (!CanAddFood(food))
+        {
+            return;
+        }
+
         orderItems.Add(new OrderItem(food.Name, food.Price, null, food.FoodId));
         message = "";
     }
