@@ -16,12 +16,21 @@
 <PageTitle>Menu</PageTitle>
 
 <div class="container my-5">
-    @if (!string.IsNullOrEmpty(completionNotification))
-    {
-        <div class="alert alert-success" role="status">@completionNotification</div>
-    }
-
     <h1 class="mb-4">Menu</h1>
+
+    @if (authenticatedCustomerId.HasValue)
+    {
+        <section class="border rounded p-3 mb-4 bg-light" aria-label="Beskeder" aria-live="polite">
+            @if (!string.IsNullOrEmpty(completionNotification))
+            {
+                <p class="alert alert-success mb-0" role="status">@completionNotification</p>
+            }
+            else
+            {
+                <p class="text-muted mb-0">Ingen nye beskeder.</p>
+            }
+        </section>
+    }
 
     <div class="mb-4" style="max-width: 20rem;">
         <label for="table-number" class="form-label">Vælg bordnummer</label>
@@ -190,7 +199,7 @@
 
         _ = InvokeAsync(() =>
         {
-            completionNotification = $"Bestilling #{notification.OrderGroupId} er færdig og klar.";
+            completionNotification = $"Bestilling #{notification.OrderGroupId} er færdig og bliver leveret straks.";
             StateHasChanged();
         });
     }
