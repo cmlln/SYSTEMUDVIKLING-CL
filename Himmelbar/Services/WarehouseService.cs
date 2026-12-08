@@ -19,5 +19,5 @@ public class WarehouseService
     public void UpdateWarehouse(int stock, int warehouseId, string name, int ingredientId)
     {
         warehouseRepo.UpdateWarehouse(stock, warehouseId, name, ingredientId);
-    }
+    }    
 }

@@ -6,12 +6,14 @@ using System.Data;
 
 public class OrderRepo
 {
-    //Dependency injection for database connection
-    IDbFactory dbFactory;
+    //Dependency injection for database connection and warehouse stock updates
+    private readonly IDbFactory dbFactory;
+    private readonly WarehouseRepo warehouseRepo;
 
-    public OrderRepo(IDbFactory dbFactory)
+    public OrderRepo(IDbFactory dbFactory, WarehouseRepo warehouseRepo)
     {
         this.dbFactory = dbFactory;
+        this.warehouseRepo = warehouseRepo;
     }
 
     public void InitializeOrderGroups()
@@ -169,15 +171,63 @@ public class OrderRepo
     {
         using IDbConnection connection = dbFactory.CreateConnection();
         connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
 
-        using IDbCommand command = connection.CreateCommand();
-        command.CommandText = @"UPDATE [Order]
-                                SET IsCompleted = 1
-                                WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
-                                  AND COALESCE(IsCompleted, 0) = 0";
-        AddParameter(command, "@OrderGroupId", DbType.Int32, orderGroupId);
+        List<int> beverageIds = new();
+        using (IDbCommand orderCommand = connection.CreateCommand())
+        {
+            orderCommand.Transaction = transaction;
+            orderCommand.CommandText = @"SELECT _cocktailId
+                                         FROM [Order]
+                                         WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
+                                           AND COALESCE(IsCompleted, 0) = 0";
+            AddParameter(orderCommand, "@OrderGroupId", DbType.Int32, orderGroupId);
 
-        return command.ExecuteNonQuery() > 0;
+            using IDataReader reader = orderCommand.ExecuteReader();
+            while (reader.Read())
+            {
+                if (!reader.IsDBNull(reader.GetOrdinal("_cocktailId")))
+                {
+                    beverageIds.Add(reader.GetInt32(reader.GetOrdinal("_cocktailId")));
+                }
+            }
+        }
+
+        if (beverageIds.Count == 0)
+        {
+            using IDbCommand existsCommand = connection.CreateCommand();
+            existsCommand.Transaction = transaction;
+            existsCommand.CommandText = @"SELECT EXISTS (
+                                              SELECT 1 FROM [Order]
+                                              WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
+                                                AND COALESCE(IsCompleted, 0) = 0)";
+            AddParameter(existsCommand, "@OrderGroupId", DbType.Int32, orderGroupId);
+            if (Convert.ToInt32(existsCommand.ExecuteScalar()) == 0)
+            {
+                return false;
+            }
+        }
+
+        foreach (int beverageId in beverageIds)
+        {
+            warehouseRepo.UpdateStock(transaction, beverageId);
+        }
+
+        using IDbCommand completeCommand = connection.CreateCommand();
+        completeCommand.Transaction = transaction;
+        completeCommand.CommandText = @"UPDATE [Order]
+                                        SET IsCompleted = 1
+                                        WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
+                                          AND COALESCE(IsCompleted, 0) = 0";
+        AddParameter(completeCommand, "@OrderGroupId", DbType.Int32, orderGroupId);
+
+        bool completed = completeCommand.ExecuteNonQuery() > 0;
+        if (completed)
+        {
+            transaction.Commit();
+        }
+
+        return completed;
     }
 
     public void CreateOrders(IReadOnlyCollection<Order> orders)

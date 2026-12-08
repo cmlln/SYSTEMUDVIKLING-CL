@@ -142,6 +142,10 @@
             barOrders = orderService.GetAllOrders();
             completionMessage = "Bestillingen er sendt til bordet.";
         }
+        catch (InvalidOperationException exception)
+        {
+            completionMessage = exception.Message;
+        }
         finally
         {
             isCompletingOrder = false;
