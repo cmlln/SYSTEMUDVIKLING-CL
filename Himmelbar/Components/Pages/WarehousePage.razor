@@ -33,7 +33,7 @@
                         <tbody>
                             @foreach (var item in warehouseStock)
                             {
-                                <tr>
+                                <tr class="@(item.Stock < 10 ? "table-danger" : null)">
                                     @*  <td>@item.ingredientId</td> *@
                                     <td>@item.WarehouseId</td>
                                     <td>@item.Name</td>                                  
