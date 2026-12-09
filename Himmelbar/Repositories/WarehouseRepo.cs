@@ -84,6 +84,9 @@ namespace Himmelbar.Repositories
             command.Parameters.Add(ingredientParameter);
         }
 
+        /// <summary>
+        /// Tilføjer til stock.
+        /// </summary>
         public void AddFiveToStock(int warehouseId)
         {
             using IDbConnection connection = dbFactory.CreateConnection();
@@ -98,6 +101,10 @@ namespace Himmelbar.Repositories
             }
         }
 
+        /// <summary>
+        /// Trækker fra db når der laves en drink.
+        /// </summary>
+        /// <returns></returns>
         public bool CanMakeBeverage(int beverageId, int quantity = 1)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
@@ -129,6 +136,9 @@ namespace Himmelbar.Repositories
             return Convert.ToInt32(command.ExecuteScalar()) == 1;
         }
 
+        /// <summary>
+        /// Trækker fra db når der bestilles mad.
+        /// </summary>
         public bool CanOrderFood(int foodId, int quantity = 1)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
