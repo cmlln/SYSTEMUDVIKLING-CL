@@ -173,13 +173,12 @@ public class OrderRepo
         using IDbConnection connection = dbFactory.CreateConnection();
         connection.Open();
         using IDbTransaction transaction = connection.BeginTransaction();
+        bool hasPendingOrders = false;
 
-        List<int> beverageIds = new();
-        List<int> foodIds = new();
         using (IDbCommand orderCommand = connection.CreateCommand())
         {
             orderCommand.Transaction = transaction;
-            orderCommand.CommandText = @"SELECT _cocktailId, _foodId, _customerId
+            orderCommand.CommandText = @"SELECT _customerId
                                          FROM [Order]
                                          WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
                                            AND COALESCE(IsCompleted, 0) = 0";
@@ -188,43 +187,17 @@ public class OrderRepo
             using IDataReader reader = orderCommand.ExecuteReader();
             while (reader.Read())
             {
+                hasPendingOrders = true;
                 if (customerId == 0 && !reader.IsDBNull(reader.GetOrdinal("_customerId")))
                 {
                     customerId = reader.GetInt32(reader.GetOrdinal("_customerId"));
                 }
-                if (!reader.IsDBNull(reader.GetOrdinal("_cocktailId")))
-                {
-                    beverageIds.Add(reader.GetInt32(reader.GetOrdinal("_cocktailId")));
-                }
-                if (!reader.IsDBNull(reader.GetOrdinal("_foodId")))
-                {
-                    foodIds.Add(reader.GetInt32(reader.GetOrdinal("_foodId")));
-                }
             }
         }
 
-        if (beverageIds.Count == 0 && foodIds.Count == 0)
+        if (!hasPendingOrders)
         {
-            using IDbCommand existsCommand = connection.CreateCommand();
-            existsCommand.Transaction = transaction;
-            existsCommand.CommandText = @"SELECT EXISTS (
-                                              SELECT 1 FROM [Order]
-                                              WHERE COALESCE(OrderGroupId, Ordernumber) = @OrderGroupId
-                                                AND COALESCE(IsCompleted, 0) = 0)";
-            AddParameter(existsCommand, "@OrderGroupId", DbType.Int32, orderGroupId);
-            if (Convert.ToInt32(existsCommand.ExecuteScalar()) == 0)
-            {
-                return false;
-            }
-        }
-
-        foreach (int beverageId in beverageIds)
-        {
-            warehouseRepo.UpdateStock(transaction, beverageId);
-        }
-        foreach (int foodId in foodIds)
-        {
-            warehouseRepo.UpdateFoodStock(transaction, foodId);
+            return false;
         }
 
         using IDbCommand completeCommand = connection.CreateCommand();
@@ -304,6 +277,18 @@ public class OrderRepo
             AddParameter(groupCommand, "@OrderGroupId", DbType.Int32, orderGroupId.Value);
             AddParameter(groupCommand, "@OrderNumber", DbType.Int32, insertedOrderNumber);
             groupCommand.ExecuteNonQuery();
+        }
+
+        foreach (var order in orders)
+        {
+            if (order.CocktailId.HasValue)
+            {
+                warehouseRepo.UpdateStock(transaction, order.CocktailId.Value);
+            }
+            if (order.FoodId.HasValue)
+            {
+                warehouseRepo.UpdateFoodStock(transaction, order.FoodId.Value);
+            }
         }
 
         transaction.Commit();
