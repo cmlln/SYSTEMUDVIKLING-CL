@@ -11,6 +11,6 @@ namespace Himmelbar.Models
         [Required]
         public string Name { get; set; }
         [Required]
-        public int ingredientId { get; set; }
+        public int IngredientId { get; set; }
     }
 }

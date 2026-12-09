@@ -45,7 +45,7 @@ namespace Himmelbar.Repositories
                 warehouse.Stock = stock;
                 warehouse.WarehouseId = warehouseId;
                 warehouse.Name = name;
-                warehouse.ingredientId = ingredientId;
+                warehouse.IngredientId = ingredientId;
 
                 //Tilføjer til listen
                 warehouses.Add(warehouse);
