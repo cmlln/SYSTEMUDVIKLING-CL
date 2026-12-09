@@ -1,5 +1,6 @@
 ﻿namespace Himmelbar.Services;
 
+//Observer pattern for order notifikationer.
 public interface IObserverOrder
 {
     void Subscribe(IOrderObserver observer);

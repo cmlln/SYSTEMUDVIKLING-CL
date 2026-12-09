@@ -15,7 +15,7 @@ public class OrderRepo
         this.dbFactory = dbFactory;
         this.warehouseRepo = warehouseRepo;
     }
-
+    
     public void InitializeOrderGroups()
     {
         using IDbConnection connection = dbFactory.CreateConnection();
