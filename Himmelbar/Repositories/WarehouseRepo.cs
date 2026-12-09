@@ -177,6 +177,9 @@ namespace Himmelbar.Repositories
             }
         }
 
+        /// <summary>
+        /// Metode der opdaterer stock count.
+        /// </summary>
         public void UpdateStock(IDbTransaction transaction, int beverageId, int quantity = 1)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
