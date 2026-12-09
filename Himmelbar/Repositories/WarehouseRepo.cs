@@ -84,6 +84,20 @@ namespace Himmelbar.Repositories
             command.Parameters.Add(ingredientParameter);
         }
 
+        public void AddFiveToStock(int warehouseId)
+        {
+            using IDbConnection connection = dbFactory.CreateConnection();
+            connection.Open();
+            using IDbCommand command = connection.CreateCommand();
+            command.CommandText = "UPDATE Warehouse SET Stock = Stock + 5 WHERE WarehouseId = @WarehouseId";
+            AddParameter(command, "@WarehouseId", DbType.Int32, warehouseId);
+
+            if (command.ExecuteNonQuery() != 1)
+            {
+                throw new InvalidOperationException($"Lagerpost {warehouseId} blev ikke fundet.");
+            }
+        }
+
         public bool CanMakeBeverage(int beverageId, int quantity = 1)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);

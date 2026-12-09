@@ -26,8 +26,9 @@
                             <tr>
                                 @* <th scope="col">Ingrediens ID</th> *@
                                 <th scope="col">Lager ID</th>
-                                <th scope="col">Varenavn</th>                               
-                                <th scope="col">Antal på lager</th>                                                               
+                                <th scope="col">Varenavn</th>
+                                <th scope="col">Antal på lager</th>
+                                <th scope="col">Handling</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -36,8 +37,13 @@
                                 <tr class="@(item.Stock < 10 ? "table-danger" : null)">
                                     @*  <td>@item.ingredientId</td> *@
                                     <td>@item.WarehouseId</td>
-                                    <td>@item.Name</td>                                  
-                                    <td>@item.Stock</td>                                                                    
+                                    <td>@item.Name</td>
+                                    <td>@item.Stock</td>
+                                    <td>
+                                        <button class="btn btn-primary btn-sm" @onclick="() => AddFiveToStock(item.WarehouseId)">
+                                            Bestil (5)
+                                        </button>
+                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -53,6 +59,12 @@
 
     protected override void OnInitialized()
     {
+        warehouseStock = warehouseService.SeeStock();
+    }
+
+    private void AddFiveToStock(int warehouseId)
+    {
+        warehouseService.AddFiveToStock(warehouseId);
         warehouseStock = warehouseService.SeeStock();
     }
 }
