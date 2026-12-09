@@ -1,5 +1,6 @@
 ﻿namespace Himmelbar.Services;
 
+//Observer pattern for order notifikationer.
 public sealed class Observer : IObserverOrder
 {
     private static readonly TimeSpan NotificationLifetime = TimeSpan.FromMinutes(5);
