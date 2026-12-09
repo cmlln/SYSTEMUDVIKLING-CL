@@ -15,7 +15,7 @@ namespace Himmelbar.Models
         [Required]
         public string Username { get; set; }
         [Required]
-        [StringLength(10, MinimumLength = 8, ErrorMessage = "Kredit info skal være mellem 8 og 10 tegn")]
+        [StringLength(10, MinimumLength = 8, ErrorMessage = "Kreditinfo skal være mellem 8 og 10 tegn")]
         public string Creditinfo { get; set; }
     }
 }
