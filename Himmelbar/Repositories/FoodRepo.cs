@@ -53,4 +53,36 @@ public class FoodRepo
         }
         return foods;
     }
+
+    /// <summary>
+    /// CRUD: update af food i db.
+    /// </summary>
+    public void UpdateFood(Food food)
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+        using IDbCommand command = connection.CreateCommand();
+
+        command.CommandText = @"UPDATE Food SET Description = @Description, Name = @Name, Price = @Price WHERE FoodId = @FoodId";
+
+        IDbDataParameter descriptionParameter = command.CreateParameter();
+        descriptionParameter.ParameterName = "@Description";
+        descriptionParameter.DbType = DbType.String;
+        descriptionParameter.Value = food.Description;
+        command.Parameters.Add(descriptionParameter);
+
+        IDbDataParameter nameParameter = command.CreateParameter();
+        nameParameter.ParameterName = "@Name";
+        nameParameter.DbType = DbType.String;
+        nameParameter.Value = food.Name;
+        command.Parameters.Add(nameParameter);
+
+        IDbDataParameter priceParameter = command.CreateParameter();
+        priceParameter.ParameterName = "@Price";
+        priceParameter.DbType = DbType.Decimal;
+        priceParameter.Value = food.Price;
+        command.Parameters.Add(priceParameter);
+
+        command.ExecuteNonQuery();
+    }
 }
