@@ -27,6 +27,11 @@ public class OrderService
         return orderRepo.GetAllOrders();
     }
 
+    public List<Order> GetAllPaidOrders()
+    {
+        return orderRepo.GetAllPaidOrders();
+    }
+
     public bool MarkOrderCompleted(int orderGroupId)
     {
         bool completed = orderRepo.MarkOrderCompleted(orderGroupId, out int customerId);

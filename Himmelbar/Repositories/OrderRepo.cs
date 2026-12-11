@@ -75,6 +75,7 @@ public class OrderRepo
                                        COALESCE(c.Name, 'Ukendt kunde') AS CustomerName,
                                        o._cocktailId AS CocktailId,
                                        o._foodId AS FoodId,
+                                       COALESCE(b.Price, 0) + COALESCE(f.Price, 0) AS Price,
                                        COALESCE(b.Name || CASE WHEN f.Name IS NOT NULL THEN ', ' || f.Name ELSE '' END,
                                                 f.Name, 'Ukendt vare') AS ProductName
                                 FROM [Order] o
@@ -106,6 +107,62 @@ public class OrderRepo
             order.Items.Add(new OrderLine
             {
                 ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                Price = reader.GetDecimal(reader.GetOrdinal("Price")),
+                CocktailId = reader.IsDBNull(reader.GetOrdinal("CocktailId"))
+                    ? null : reader.GetInt32(reader.GetOrdinal("CocktailId")),
+                FoodId = reader.IsDBNull(reader.GetOrdinal("FoodId"))
+                    ? null : reader.GetInt32(reader.GetOrdinal("FoodId"))
+            });
+        }
+
+        return ordersByGroup.Values.ToList();
+    }
+
+    public List<Order> GetAllPaidOrders()
+    {
+        using IDbConnection connection = dbFactory.CreateConnection();
+        connection.Open();
+
+        using IDbCommand command = connection.CreateCommand();
+        command.CommandText = @"SELECT COALESCE(o.OrderGroupId, o.Ordernumber) AS OrderGroupId,
+                                       o.Ordernumber AS OrderNumber,
+                                       o.Tablenumber AS TableNumber,
+                                       o._customerId AS CustomerId,
+                                       COALESCE(c.Name, 'Ukendt kunde') AS CustomerName,
+                                       o._cocktailId AS CocktailId,
+                                       o._foodId AS FoodId,
+                                       COALESCE(b.Price, 0) + COALESCE(f.Price, 0) AS Price,
+                                       COALESCE(b.Name || CASE WHEN f.Name IS NOT NULL THEN ', ' || f.Name ELSE '' END,
+                                                f.Name, 'Ukendt vare') AS ProductName
+                                FROM [Order] o
+                                LEFT JOIN Customer c ON c.CustomerId = o._customerId
+                                LEFT JOIN Beverage b ON b.BeverageId = o._cocktailId
+                                LEFT JOIN Food f ON f.FoodId = o._foodId
+                                ORDER BY OrderGroupId DESC, o.Ordernumber ASC";
+
+        using IDataReader reader = command.ExecuteReader();
+        Dictionary<int, Order> ordersByGroup = new();
+        while (reader.Read())
+        {
+            int groupId = reader.GetInt32(reader.GetOrdinal("OrderGroupId"));
+            if (!ordersByGroup.TryGetValue(groupId, out Order? order))
+            {
+                order = new Order
+                {
+                    OrderGroupId = groupId,
+                    OrderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber")),
+                    TableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber")),
+                    CustomerId = reader.IsDBNull(reader.GetOrdinal("CustomerId"))
+                        ? 0 : reader.GetInt32(reader.GetOrdinal("CustomerId")),
+                    CustomerName = reader.GetString(reader.GetOrdinal("CustomerName"))
+                };
+                ordersByGroup.Add(groupId, order);
+            }
+
+            order.Items.Add(new OrderLine
+            {
+                ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+                Price = reader.GetDecimal(reader.GetOrdinal("Price")),
                 CocktailId = reader.IsDBNull(reader.GetOrdinal("CocktailId"))
                     ? null : reader.GetInt32(reader.GetOrdinal("CocktailId")),
                 FoodId = reader.IsDBNull(reader.GetOrdinal("FoodId"))

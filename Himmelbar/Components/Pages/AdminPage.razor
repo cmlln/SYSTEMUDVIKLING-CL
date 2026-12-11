@@ -64,6 +64,7 @@
                                 <th scope="col">Bord</th>
                                 <th scope="col">Gæst</th>
                                 <th scope="col">Bestilling</th>
+                                <th scope="col">Pris i alt</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -81,6 +82,7 @@
                                             }
                                         </ul>
                                     </td>
+                                    <td>@order.Items.Sum(item => item.Price).ToString("0.00") kr.</td>
                                 </tr>
                             }
                         </tbody>
@@ -99,6 +101,6 @@
     {
         employees = employeeService.GetEmployeesForAdmin();
 
-        paidOrders = orderService.GetAllOrders();
+        paidOrders = orderService.GetAllPaidOrders();
     }
 }
