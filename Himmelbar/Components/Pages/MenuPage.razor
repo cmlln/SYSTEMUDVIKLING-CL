@@ -63,10 +63,13 @@
                         </div>
                         <div class="text-end">
                             <span class="d-block text-nowrap mb-2">@beverage.Price.ToString("0.00") kr.</span>
-                            <button type="button" class="btn @(canAddBeverage ? "btn-primary" : "btn-secondary") btn-sm"
-                                    @onclick="() => AddBeverageToOrder(beverage)" disabled="@(!canAddBeverage)">
-                                Tilføj
-                            </button>
+                            @if (!isStaff)
+                            {
+                                <button type="button" class="btn @(canAddBeverage ? "btn-primary" : "btn-secondary") btn-sm"
+                                        @onclick="() => AddBeverageToOrder(beverage)" disabled="@(!canAddBeverage)">
+                                    Tilføj
+                                </button>
+                            }
                         </div>
                     </li>
                 }
@@ -93,10 +96,13 @@
                         </div>
                         <div class="text-end">
                             <span class="d-block text-nowrap mb-2">@food.Price.ToString("0.00") kr.</span>
-                            <button type="button" class="btn @(canAddFood ? "btn-primary" : "btn-secondary") btn-sm"
-                                    @onclick="() => AddFoodToOrder(food)" disabled="@(!canAddFood)">
-                                Tilføj
-                            </button>
+                            @if (!isStaff)
+                            {
+                                <button type="button" class="btn @(canAddFood ? "btn-primary" : "btn-secondary") btn-sm"
+                                        @onclick="() => AddFoodToOrder(food)" disabled="@(!canAddFood)">
+                                    Tilføj
+                                </button>
+                            }
                         </div>
                     </li>
                 }
@@ -146,6 +152,7 @@
     private string message = "";
     private List<OrderNotification> completionNotifications = new();
     private bool isSubmitting;
+    private bool isStaff;
     private int? authenticatedCustomerId;
 
     protected override async Task OnInitializedAsync()
@@ -154,6 +161,8 @@
         foods = foodService.GetAllFood().ToList();
 
         var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        isStaff = user.IsInRole("Employee") || user.IsInRole("Owner");
+
         if (user.Identity?.IsAuthenticated == true &&
             user.IsInRole("Customer") &&
             int.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int customerId))
