@@ -93,7 +93,7 @@
                             <span class="d-block text-nowrap mb-2">@beverage.Price.ToString("0.00") kr.</span>
                             @if (isAdmin)
                             {
-                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditBeverage(beverage)">Ændr</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditBeverage(beverage)">Ændre</button>
                             }
                             else if (!isStaff)
                             {
@@ -155,7 +155,7 @@
                             <span class="d-block text-nowrap mb-2">@food.Price.ToString("0.00") kr.</span>
                             @if (isAdmin)
                             {
-                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditFood(food)">Ændr</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditFood(food)">Ændre</button>
                             }
                             else if (!isStaff)
                             {
