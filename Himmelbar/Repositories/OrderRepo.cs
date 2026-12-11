@@ -60,58 +60,7 @@ public class OrderRepo
             updateCommand.ExecuteNonQuery();
         }
     }
-       
-    /// <summary>
-    /// CRUD:read af order i db.
-    /// </summary>
-    /// <returns>List med order</returns>
-    public List<Order> GetOrdersbyCostomerId(int customerId)
-    {
-        List<Order> orders = new List<Order>();
-
-        using IDbConnection connection = dbFactory.CreateConnection();
-
-        connection.Open();
-
-        using IDbCommand command = connection.CreateCommand();
-
-        command.CommandText = "SELECT * FROM ORDER WHERE CustomerId = CustomerId";
-
-        IDbDataParameter customerIdParameter = command.CreateParameter();
-        customerIdParameter.ParameterName = "@CustomerId";
-        customerIdParameter.DbType = DbType.Int32;
-        customerIdParameter.Value = customerId;
-        command.Parameters.Add(customerIdParameter);
-
-        using IDataReader reader = command.ExecuteReader();
-
-        //While løkke der kører så længe der er rækker
-        while (reader.Read())
-        {
-            int orderNumber = reader.GetInt32(reader.GetOrdinal("OrderNumber"));
-            int tableNumber = reader.GetInt32(reader.GetOrdinal("TableNumber"));
-            int employeeId = reader.GetInt32(reader.GetOrdinal("EmployeeId"));
-
-            int? cocktailId = reader.IsDBNull(reader.GetOrdinal("CocktailId"))
-                ? null : reader.GetInt32(reader.GetOrdinal("CocktialId"));
-
-            int? foodId = reader.IsDBNull(reader.GetOrdinal("FoodId"))
-                    ? null : reader.GetInt32(reader.GetOrdinal("FoodId"));
-
-            //Opretter en ny instans med de hentede værdier
-            Order order = new Order();
-            order.OrderNumber = orderNumber;
-            order.TableNumber = tableNumber;
-            order.CustomerId = customerId;
-            order.EmployeeId = employeeId;
-            order.CocktailId = cocktailId;
-            order.FoodId = foodId;
-
-            //Tilføjer til listen
-            orders.Add(order);
-        }
-        return orders;
-    }      
+            
 
     public List<Order> GetAllOrders()
     {
