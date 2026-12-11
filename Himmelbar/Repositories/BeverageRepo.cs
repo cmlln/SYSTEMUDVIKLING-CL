@@ -15,15 +15,15 @@ using System.Data;
          }
 
     /// <summary>
-    /// CRUD: create af beverage i db.
+    /// CRUD: update af beverage i db.
     /// </summary>
-    public void CreateBeverage(Beverage beverage)
+    public void UpdateBeverage(Beverage beverage)
     {
         using IDbConnection connection = dbFactory.CreateConnection();
         connection.Open();
         using IDbCommand command = connection.CreateCommand();
 
-        command.CommandText = @"INSERT INTO Beverage(Description, Name, Price) Values (@Description, @Name, @Price)";
+        command.CommandText = @"UPDATE Beverage SET Description = @Description, Name = @Name, Price = @Price WHERE BeverageId = @BeverageId";
 
         IDbDataParameter descriptionParameter = command.CreateParameter();
         descriptionParameter.ParameterName = "@Description";
