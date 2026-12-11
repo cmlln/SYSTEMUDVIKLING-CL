@@ -38,15 +38,18 @@
         </section>
     }
 
-    <div class="mb-4" style="max-width: 20rem;">
-        <label for="table-number" class="form-label">Vælg bordnummer</label>
-        <select id="table-number" class="form-select" @bind="currentOrder.TableNumber" required>
-            @foreach (var tableNumber in Enumerable.Range(1, 100))
-            {
-                <option value="@tableNumber">Bord @tableNumber</option>
-            }
-        </select>
-    </div>
+    @if (!isStaff)
+    {
+        <div class="mb-4" style="max-width: 20rem;">
+            <label for="table-number" class="form-label">Vælg bordnummer</label>
+            <select id="table-number" class="form-select" @bind="currentOrder.TableNumber" required>
+                @foreach (var tableNumber in Enumerable.Range(1, 100))
+                {
+                    <option value="@tableNumber">Bord @tableNumber</option>
+                }
+            </select>
+        </div>
+    }
 
     <section class="mb-5" aria-labelledby="beverages-heading">
         <h2 id="beverages-heading" class="mb-3">Drikkevarer</h2>
