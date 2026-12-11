@@ -49,6 +49,8 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<OrderRepo>().InitializeOrderGroups();
+    scope.ServiceProvider.GetRequiredService<BeverageRepo>().InitializeMenuVisibility();
+    scope.ServiceProvider.GetRequiredService<FoodRepo>().InitializeMenuVisibility();
 }
 AddLogoutEndpoint(app);
 

@@ -53,10 +53,10 @@
 
     <section class="mb-5" aria-labelledby="beverages-heading">
         <h2 id="beverages-heading" class="mb-3">Drikkevarer</h2>
-        @if (beverages.Count > 0)
+        @if (beverages.Any(beverage => isAdmin || !beverage.IsHidden))
         {
             <ul class="list-group">
-                @foreach (var beverage in beverages)
+                @foreach (var beverage in beverages.Where(beverage => isAdmin || !beverage.IsHidden))
                 {
                     bool canAddBeverage = CanAddBeverage(beverage);
                     <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
@@ -93,7 +93,12 @@
                             <span class="d-block text-nowrap mb-2">@beverage.Price.ToString("0.00") kr.</span>
                             @if (isAdmin)
                             {
-                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditBeverage(beverage)">Ændre</button>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditBeverage(beverage)">Ændre</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="() => ToggleBeverageVisibility(beverage)">
+                                        @(beverage.IsHidden ? "Vis" : "Skjul")
+                                    </button>
+                                </div>
                             }
                             else if (!isStaff)
                             {
@@ -115,10 +120,10 @@
 
     <section aria-labelledby="food-heading">
         <h2 id="food-heading" class="mb-3">Snacks</h2>
-        @if (foods.Count > 0)
+        @if (foods.Any(food => isAdmin || !food.IsHidden))
         {
             <ul class="list-group">
-                @foreach (var food in foods)
+                @foreach (var food in foods.Where(food => isAdmin || !food.IsHidden))
                 {
                     bool canAddFood = CanAddFood(food);
                     <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
@@ -155,7 +160,12 @@
                             <span class="d-block text-nowrap mb-2">@food.Price.ToString("0.00") kr.</span>
                             @if (isAdmin)
                             {
-                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditFood(food)">Ændre</button>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditFood(food)">Ændre</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="() => ToggleFoodVisibility(food)">
+                                        @(food.IsHidden ? "Vis" : "Skjul")
+                                    </button>
+                                </div>
                             }
                             else if (!isStaff)
                             {
@@ -325,6 +335,30 @@
     {
         editingFoodId = null;
         foodBeingEdited = null;
+    }
+
+    private async Task ToggleBeverageVisibility(Beverage beverage)
+    {
+        var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        if (!user.IsInRole("Owner"))
+        {
+            return;
+        }
+
+        beverageService.SetVisibility(beverage.BeverageId, !beverage.IsHidden);
+        beverage.IsHidden = !beverage.IsHidden;
+    }
+
+    private async Task ToggleFoodVisibility(Food food)
+    {
+        var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        if (!user.IsInRole("Owner"))
+        {
+            return;
+        }
+
+        foodService.SetVisibility(food.FoodId, !food.IsHidden);
+        food.IsHidden = !food.IsHidden;
     }
 
     private bool CanAddBeverage(Beverage beverage)

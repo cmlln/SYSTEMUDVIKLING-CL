@@ -20,4 +20,9 @@ public class FoodService
     {
         foodRepo.UpdateFood(food);
     }
+
+    public void SetVisibility(int foodId, bool isHidden)
+    {
+        foodRepo.SetVisibility(foodId, isHidden);
+    }
 }

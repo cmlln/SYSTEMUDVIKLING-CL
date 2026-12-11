@@ -21,5 +21,10 @@ namespace Himmelbar.Services
         {
             beverageRepo.UpdateBeverage(beverage);
         }
+
+        public void SetVisibility(int beverageId, bool isHidden)
+        {
+            beverageRepo.SetVisibility(beverageId, isHidden);
+        }
     }
 }

@@ -12,5 +12,6 @@ namespace Himmelbar.Models
         public decimal Price { get; set; }
         [Required]
         public string Description { get; set; }
+        public bool IsHidden { get; set; }
     }
 }
