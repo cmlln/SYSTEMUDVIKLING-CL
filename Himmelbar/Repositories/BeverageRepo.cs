@@ -43,6 +43,12 @@ using System.Data;
         priceParameter.Value = beverage.Price;
         command.Parameters.Add(priceParameter);
 
+        IDbDataParameter beverageIdParameter = command.CreateParameter();
+        beverageIdParameter.ParameterName = "@BeverageId";
+        beverageIdParameter.DbType = DbType.Int32;
+        beverageIdParameter.Value = beverage.BeverageId;
+        command.Parameters.Add(beverageIdParameter);
+
         command.ExecuteNonQuery();
     }
 

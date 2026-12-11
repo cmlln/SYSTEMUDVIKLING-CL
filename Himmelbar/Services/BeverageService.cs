@@ -16,5 +16,10 @@ namespace Himmelbar.Services
         {
             return beverageRepo.ReadBeverages();
         }
+
+        public void UpdateBeverage(Beverage beverage)
+        {
+            beverageRepo.UpdateBeverage(beverage);
+        }
     }
 }

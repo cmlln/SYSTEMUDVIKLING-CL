@@ -60,13 +60,42 @@
                 {
                     bool canAddBeverage = CanAddBeverage(beverage);
                     <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
-                        <div>
-                            <h3 class="h5 mb-1">@beverage.Name</h3>
-                            <p class="mb-0">@beverage.Description</p>
+                        <div class="flex-grow-1">
+                            @if (isAdmin && editingBeverageId == beverage.BeverageId && beverageBeingEdited is not null)
+                            {
+                                <EditForm Model="@beverageBeingEdited" OnValidSubmit="@(() => SaveBeverage(beverage.BeverageId))" FormName="@($"EditBeverage-{beverage.BeverageId}")">
+                                    <DataAnnotationsValidator />
+                                    <div class="mb-2">
+                                        <label for="beverage-name-@beverage.BeverageId" class="form-label">Navn</label>
+                                        <InputText id="@($"beverage-name-{beverage.BeverageId}")" @bind-Value="beverageBeingEdited.Name" class="form-control" />
+                                        <ValidationMessage For="@(() => beverageBeingEdited.Name)" class="text-danger" />
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="beverage-description-@beverage.BeverageId" class="form-label">Beskrivelse</label>
+                                        <InputTextArea id="@($"beverage-description-{beverage.BeverageId}")" @bind-Value="beverageBeingEdited.Description" class="form-control" />
+                                        <ValidationMessage For="@(() => beverageBeingEdited.Description)" class="text-danger" />
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="beverage-price-@beverage.BeverageId" class="form-label">Pris</label>
+                                        <InputNumber id="@($"beverage-price-{beverage.BeverageId}")" @bind-Value="beverageBeingEdited.Price" class="form-control" />
+                                    </div>
+                                    <button type="submit" class="btn btn-success btn-sm">Gem</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" @onclick="CancelBeverageEdit">Annuller</button>
+                                </EditForm>
+                            }
+                            else
+                            {
+                                <h3 class="h5 mb-1">@beverage.Name</h3>
+                                <p class="mb-0">@beverage.Description</p>
+                            }
                         </div>
                         <div class="text-end">
                             <span class="d-block text-nowrap mb-2">@beverage.Price.ToString("0.00") kr.</span>
-                            @if (!isStaff)
+                            @if (isAdmin)
+                            {
+                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditBeverage(beverage)">Ændr</button>
+                            }
+                            else if (!isStaff)
                             {
                                 <button type="button" class="btn @(canAddBeverage ? "btn-primary" : "btn-secondary") btn-sm"
                                         @onclick="() => AddBeverageToOrder(beverage)" disabled="@(!canAddBeverage)">
@@ -93,13 +122,42 @@
                 {
                     bool canAddFood = CanAddFood(food);
                     <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
-                        <div>
-                            <h3 class="h5 mb-1">@food.Name</h3>
-                            <p class="mb-0">@food.Description</p>
+                        <div class="flex-grow-1">
+                            @if (isAdmin && editingFoodId == food.FoodId && foodBeingEdited is not null)
+                            {
+                                <EditForm Model="@foodBeingEdited" OnValidSubmit="@(() => SaveFood(food.FoodId))" FormName="@($"EditFood-{food.FoodId}")">
+                                    <DataAnnotationsValidator />
+                                    <div class="mb-2">
+                                        <label for="food-name-@food.FoodId" class="form-label">Navn</label>
+                                        <InputText id="@($"food-name-{food.FoodId}")" @bind-Value="foodBeingEdited.Name" class="form-control" />
+                                        <ValidationMessage For="@(() => foodBeingEdited.Name)" class="text-danger" />
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="food-description-@food.FoodId" class="form-label">Beskrivelse</label>
+                                        <InputTextArea id="@($"food-description-{food.FoodId}")" @bind-Value="foodBeingEdited.Description" class="form-control" />
+                                        <ValidationMessage For="@(() => foodBeingEdited.Description)" class="text-danger" />
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="food-price-@food.FoodId" class="form-label">Pris</label>
+                                        <InputNumber id="@($"food-price-{food.FoodId}")" @bind-Value="foodBeingEdited.Price" class="form-control" />
+                                    </div>
+                                    <button type="submit" class="btn btn-success btn-sm">Gem</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" @onclick="CancelFoodEdit">Annuller</button>
+                                </EditForm>
+                            }
+                            else
+                            {
+                                <h3 class="h5 mb-1">@food.Name</h3>
+                                <p class="mb-0">@food.Description</p>
+                            }
                         </div>
                         <div class="text-end">
                             <span class="d-block text-nowrap mb-2">@food.Price.ToString("0.00") kr.</span>
-                            @if (!isStaff)
+                            @if (isAdmin)
+                            {
+                                <button type="button" class="btn btn-outline-primary btn-sm" @onclick="() => EditFood(food)">Ændr</button>
+                            }
+                            else if (!isStaff)
                             {
                                 <button type="button" class="btn @(canAddFood ? "btn-primary" : "btn-secondary") btn-sm"
                                         @onclick="() => AddFoodToOrder(food)" disabled="@(!canAddFood)">
@@ -156,6 +214,11 @@
     private List<OrderNotification> completionNotifications = new();
     private bool isSubmitting;
     private bool isStaff;
+    private bool isAdmin;
+    private int? editingBeverageId;
+    private int? editingFoodId;
+    private Beverage? beverageBeingEdited;
+    private Food? foodBeingEdited;
     private int? authenticatedCustomerId;
 
     protected override async Task OnInitializedAsync()
@@ -164,7 +227,8 @@
         foods = foodService.GetAllFood().ToList();
 
         var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
-        isStaff = user.IsInRole("Employee") || user.IsInRole("Owner");
+        isAdmin = user.IsInRole("Owner");
+        isStaff = user.IsInRole("Employee") || isAdmin;
 
         if (user.Identity?.IsAuthenticated == true &&
             user.IsInRole("Customer") &&
@@ -173,6 +237,94 @@
             authenticatedCustomerId = customerId;
             orderObserver.Subscribe(this);
         }
+    }
+
+    private void EditBeverage(Beverage beverage)
+    {
+        if (!isAdmin)
+        {
+            return;
+        }
+
+        editingFoodId = null;
+        foodBeingEdited = null;
+        editingBeverageId = beverage.BeverageId;
+        beverageBeingEdited = new Beverage
+        {
+            BeverageId = beverage.BeverageId,
+            Name = beverage.Name,
+            Description = beverage.Description,
+            Price = beverage.Price
+        };
+    }
+
+    private async Task SaveBeverage(int beverageId)
+    {
+        var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        if (!user.IsInRole("Owner") || editingBeverageId != beverageId || beverageBeingEdited is null)
+        {
+            return;
+        }
+
+        beverageService.UpdateBeverage(beverageBeingEdited);
+        int index = beverages.FindIndex(item => item.BeverageId == beverageId);
+        if (index >= 0)
+        {
+            beverages[index] = beverageBeingEdited;
+        }
+
+        editingBeverageId = null;
+        beverageBeingEdited = null;
+    }
+
+    private void CancelBeverageEdit()
+    {
+        editingBeverageId = null;
+        beverageBeingEdited = null;
+    }
+
+    private void EditFood(Food food)
+    {
+        if (!isAdmin)
+        {
+            return;
+        }
+
+        editingBeverageId = null;
+        beverageBeingEdited = null;
+        editingFoodId = food.FoodId;
+        foodBeingEdited = new Food
+        {
+            FoodId = food.FoodId,
+            Name = food.Name,
+            Description = food.Description,
+            Price = food.Price
+        };
+    }
+
+    private async Task SaveFood(int foodId)
+    {
+        var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        if (!user.IsInRole("Owner") || editingFoodId != foodId || foodBeingEdited is null)
+        {
+            return;
+        }
+
+        foodService.UpdateFood(foodBeingEdited);
+        int index = foods.FindIndex(item => item.FoodId == foodId);
+        if (index >= 0)
+        {
+            foods[index] = foodBeingEdited;
+        }
+
+        editingFoodId = null;
+        foodBeingEdited = null;
+    }
+
+    private void CancelFoodEdit()
+    {
+        editingFoodId = null;
+        foodBeingEdited = null;
     }
 
     private bool CanAddBeverage(Beverage beverage)

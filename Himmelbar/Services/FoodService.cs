@@ -16,4 +16,8 @@ public class FoodService
         return foodRepo.ReadFoods();
     }
 
+    public void UpdateFood(Food food)
+    {
+        foodRepo.UpdateFood(food);
+    }
 }

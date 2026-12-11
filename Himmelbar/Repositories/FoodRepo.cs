@@ -83,6 +83,12 @@ public class FoodRepo
         priceParameter.Value = food.Price;
         command.Parameters.Add(priceParameter);
 
+        IDbDataParameter foodIdParameter = command.CreateParameter();
+        foodIdParameter.ParameterName = "@FoodId";
+        foodIdParameter.DbType = DbType.Int32;
+        foodIdParameter.Value = food.FoodId;
+        command.Parameters.Add(foodIdParameter);
+
         command.ExecuteNonQuery();
     }
 }
