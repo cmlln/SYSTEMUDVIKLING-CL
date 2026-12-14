@@ -3,8 +3,8 @@
 //Observer pattern for order notifikationer.
 public sealed class Observer : IObserverOrder
 {
-    private static readonly TimeSpan NotificationLifetime = TimeSpan.FromMinutes(5);
-    private readonly HashSet<IOrderObserver> observers = new();
+    private static readonly TimeSpan _notificationLifetime = TimeSpan.FromMinutes(5);
+    private readonly HashSet<IOrderObserver> _observers = new();
     private readonly List<(OrderNotification Notification, DateTimeOffset CreatedAt)> recentNotifications = new();
     private readonly object observersLock = new();
 
@@ -15,7 +15,7 @@ public sealed class Observer : IObserverOrder
         lock (observersLock)
         {
             RemoveExpiredNotifications();
-            observers.Add(observer);
+            _observers.Add(observer);
             notifications = recentNotifications.Select(item => item.Notification).ToArray();
         }
 
@@ -29,7 +29,7 @@ public sealed class Observer : IObserverOrder
     {
         lock (observersLock)
         {
-            observers.Remove(observer);
+            _observers.Remove(observer);
         }
     }
 
@@ -40,7 +40,7 @@ public sealed class Observer : IObserverOrder
         {
             RemoveExpiredNotifications();
             recentNotifications.Add((notification, DateTimeOffset.UtcNow));
-            subscribers = observers.ToArray();
+            subscribers = _observers.ToArray();
         }
 
         foreach (IOrderObserver subscriber in subscribers)
@@ -51,7 +51,7 @@ public sealed class Observer : IObserverOrder
 
     private void RemoveExpiredNotifications()
     {
-        DateTimeOffset expirationTime = DateTimeOffset.UtcNow - NotificationLifetime;
+        DateTimeOffset expirationTime = DateTimeOffset.UtcNow - _notificationLifetime;
         recentNotifications.RemoveAll(item => item.CreatedAt < expirationTime);
     }
 }
