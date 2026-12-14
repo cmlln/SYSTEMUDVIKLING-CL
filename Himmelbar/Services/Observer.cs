@@ -5,18 +5,18 @@ public sealed class Observer : IObserverOrder
 {
     private static readonly TimeSpan _notificationLifetime = TimeSpan.FromMinutes(5);
     private readonly HashSet<IOrderObserver> _observers = new();
-    private readonly List<(OrderNotification Notification, DateTimeOffset CreatedAt)> recentNotifications = new();
-    private readonly object observersLock = new();
+    private readonly List<(OrderNotification Notification, DateTimeOffset CreatedAt)> _recentNotifications = new();
+    private readonly object _observersLock = new();
 
     public void Subscribe(IOrderObserver observer)
     {
         ArgumentNullException.ThrowIfNull(observer);
         OrderNotification[] notifications;
-        lock (observersLock)
+        lock (_observersLock)
         {
             RemoveExpiredNotifications();
             _observers.Add(observer);
-            notifications = recentNotifications.Select(item => item.Notification).ToArray();
+            notifications = _recentNotifications.Select(item => item.Notification).ToArray();
         }
 
         foreach (OrderNotification notification in notifications)
@@ -27,7 +27,7 @@ public sealed class Observer : IObserverOrder
 
     public void Unsubscribe(IOrderObserver observer)
     {
-        lock (observersLock)
+        lock (_observersLock)
         {
             _observers.Remove(observer);
         }
@@ -36,10 +36,10 @@ public sealed class Observer : IObserverOrder
     public void Notify(OrderNotification notification)
     {
         IOrderObserver[] subscribers;
-        lock (observersLock)
+        lock (_observersLock)
         {
             RemoveExpiredNotifications();
-            recentNotifications.Add((notification, DateTimeOffset.UtcNow));
+            _recentNotifications.Add((notification, DateTimeOffset.UtcNow));
             subscribers = _observers.ToArray();
         }
 
@@ -52,7 +52,7 @@ public sealed class Observer : IObserverOrder
     private void RemoveExpiredNotifications()
     {
         DateTimeOffset expirationTime = DateTimeOffset.UtcNow - _notificationLifetime;
-        recentNotifications.RemoveAll(item => item.CreatedAt < expirationTime);
+        _recentNotifications.RemoveAll(item => item.CreatedAt < expirationTime);
     }
 }
 
