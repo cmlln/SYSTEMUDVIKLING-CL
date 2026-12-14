@@ -63,25 +63,26 @@
                         <div class="flex-grow-1">
                             @if (isAdmin && editingBeverageId == beverage.BeverageId && beverageBeingEdited is not null)
                             {
-                                <EditForm Model="@beverageBeingEdited" OnValidSubmit="@(() => SaveBeverage(beverage.BeverageId))" FormName="@($"EditBeverage-{beverage.BeverageId}")">
-                                    <DataAnnotationsValidator />
+                                <div>
                                     <div class="mb-2">
                                         <label for="beverage-name-@beverage.BeverageId" class="form-label">Navn</label>
-                                        <InputText id="@($"beverage-name-{beverage.BeverageId}")" @bind-Value="beverageBeingEdited.Name" class="form-control" />
-                                        <ValidationMessage For="@(() => beverageBeingEdited.Name)" class="text-danger" />
+                                        <input id="@($"beverage-name-{beverage.BeverageId}")" @bind="beverageBeingEdited.Name" class="form-control" />
                                     </div>
                                     <div class="mb-2">
                                         <label for="beverage-description-@beverage.BeverageId" class="form-label">Beskrivelse</label>
-                                        <InputTextArea id="@($"beverage-description-{beverage.BeverageId}")" @bind-Value="beverageBeingEdited.Description" class="form-control" />
-                                        <ValidationMessage For="@(() => beverageBeingEdited.Description)" class="text-danger" />
+                                        <textarea id="@($"beverage-description-{beverage.BeverageId}")" @bind="beverageBeingEdited.Description" class="form-control"></textarea>
                                     </div>
                                     <div class="mb-2">
                                         <label for="beverage-price-@beverage.BeverageId" class="form-label">Pris</label>
-                                        <InputNumber id="@($"beverage-price-{beverage.BeverageId}")" @bind-Value="beverageBeingEdited.Price" class="form-control" />
+                                        <input id="@($"beverage-price-{beverage.BeverageId}")" type="number" min="10.00" max="300.00" step="0.01" @bind="beverageBeingEdited.Price" class="form-control" />
                                     </div>
-                                    <button type="submit" class="btn btn-success btn-sm">Gem</button>
+                                    <button type="button" class="btn btn-success btn-sm" @onclick="() => SaveBeverage(beverage.BeverageId)">Gem</button>
                                     <button type="button" class="btn btn-secondary btn-sm" @onclick="CancelBeverageEdit">Annuller</button>
-                                </EditForm>
+                                </div>
+                                @if (!string.IsNullOrEmpty(editError))
+                                {
+                                    <div class="alert alert-danger mt-3" role="alert">@editError</div>
+                                }
                             }
                             else
                             {
@@ -130,25 +131,26 @@
                         <div class="flex-grow-1">
                             @if (isAdmin && editingFoodId == food.FoodId && foodBeingEdited is not null)
                             {
-                                <EditForm Model="@foodBeingEdited" OnValidSubmit="@(() => SaveFood(food.FoodId))" FormName="@($"EditFood-{food.FoodId}")">
-                                    <DataAnnotationsValidator />
+                                <div>
                                     <div class="mb-2">
                                         <label for="food-name-@food.FoodId" class="form-label">Navn</label>
-                                        <InputText id="@($"food-name-{food.FoodId}")" @bind-Value="foodBeingEdited.Name" class="form-control" />
-                                        <ValidationMessage For="@(() => foodBeingEdited.Name)" class="text-danger" />
+                                        <input id="@($"food-name-{food.FoodId}")" @bind="foodBeingEdited.Name" class="form-control" />
                                     </div>
                                     <div class="mb-2">
                                         <label for="food-description-@food.FoodId" class="form-label">Beskrivelse</label>
-                                        <InputTextArea id="@($"food-description-{food.FoodId}")" @bind-Value="foodBeingEdited.Description" class="form-control" />
-                                        <ValidationMessage For="@(() => foodBeingEdited.Description)" class="text-danger" />
+                                        <textarea id="@($"food-description-{food.FoodId}")" @bind="foodBeingEdited.Description" class="form-control"></textarea>
                                     </div>
                                     <div class="mb-2">
                                         <label for="food-price-@food.FoodId" class="form-label">Pris</label>
-                                        <InputNumber id="@($"food-price-{food.FoodId}")" @bind-Value="foodBeingEdited.Price" class="form-control" />
+                                        <input id="@($"food-price-{food.FoodId}")" type="number" min="10.00" max="500.00" step="0.01" @bind="foodBeingEdited.Price" class="form-control" />
                                     </div>
-                                    <button type="submit" class="btn btn-success btn-sm">Gem</button>
+                                    <button type="button" class="btn btn-success btn-sm" @onclick="() => SaveFood(food.FoodId)">Gem</button>
                                     <button type="button" class="btn btn-secondary btn-sm" @onclick="CancelFoodEdit">Annuller</button>
-                                </EditForm>
+                                </div>
+                                @if (!string.IsNullOrEmpty(editError))
+                                {
+                                    <div class="alert alert-danger mt-3" role="alert">@editError</div>
+                                }
                             }
                             else
                             {
@@ -221,6 +223,7 @@
     private List<OrderItem> orderItems = new();
     private Order currentOrder = new() { TableNumber = 1 };
     private string message = "";
+    private string editError = "";
     private List<OrderNotification> completionNotifications = new();
     private bool isSubmitting;
     private bool isStaff;
@@ -256,6 +259,8 @@
             return;
         }
 
+        editError = "";
+        message = "";
         editingFoodId = null;
         foodBeingEdited = null;
         editingBeverageId = beverage.BeverageId;
@@ -270,12 +275,21 @@
 
     private async Task SaveBeverage(int beverageId)
     {
+        editError = "";
         var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
         if (!user.IsInRole("Owner") || editingBeverageId != beverageId || beverageBeingEdited is null)
         {
             return;
         }
 
+        if (!TryValidateMenuItem("Drikkevaren", beverageBeingEdited.Name, beverageBeingEdited.Description, beverageBeingEdited.Price, 10.00m, 300.00m, out string validationError))
+        {
+            editError = validationError;
+            return;
+        }
+
+        beverageBeingEdited.Name = beverageBeingEdited.Name.Trim();
+        beverageBeingEdited.Description = beverageBeingEdited.Description.Trim();
         beverageService.UpdateBeverage(beverageBeingEdited);
         int index = beverages.FindIndex(item => item.BeverageId == beverageId);
         if (index >= 0)
@@ -285,6 +299,7 @@
 
         editingBeverageId = null;
         beverageBeingEdited = null;
+        message = "Drikkevaren er blevet opdateret.";
     }
 
     private void CancelBeverageEdit()
@@ -300,6 +315,8 @@
             return;
         }
 
+        editError = "";
+        message = "";
         editingBeverageId = null;
         beverageBeingEdited = null;
         editingFoodId = food.FoodId;
@@ -314,12 +331,21 @@
 
     private async Task SaveFood(int foodId)
     {
+        editError = "";
         var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
         if (!user.IsInRole("Owner") || editingFoodId != foodId || foodBeingEdited is null)
         {
             return;
         }
 
+        if (!TryValidateMenuItem("Snacken", foodBeingEdited.Name, foodBeingEdited.Description, foodBeingEdited.Price, 0.01m, 100000.00m, out string validationError))
+        {
+            editError = validationError;
+            return;
+        }
+
+        foodBeingEdited.Name = foodBeingEdited.Name.Trim();
+        foodBeingEdited.Description = foodBeingEdited.Description.Trim();
         foodService.UpdateFood(foodBeingEdited);
         int index = foods.FindIndex(item => item.FoodId == foodId);
         if (index >= 0)
@@ -329,12 +355,50 @@
 
         editingFoodId = null;
         foodBeingEdited = null;
+        message = "Snacken er blevet opdateret.";
     }
 
     private void CancelFoodEdit()
     {
         editingFoodId = null;
         foodBeingEdited = null;
+    }
+
+    private static bool TryValidateMenuItem(string itemType, string name, string description, decimal price, decimal minimumPrice, decimal maximumPrice, out string error)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            error = $"{itemType} skal have et navn.";
+            return false;
+        }
+        if (name.Trim().Length is < 2 or > 100)
+        {
+            error = $"Navnet på {itemType.ToLowerInvariant()} skal være mellem 2 og 100 tegn.";
+            return false;
+        }
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            error = $"{itemType} skal have en beskrivelse.";
+            return false;
+        }
+        if (description.Trim().Length is < 5 or > 500)
+        {
+            error = $"Beskrivelsen af {itemType.ToLowerInvariant()} skal være mellem 5 og 500 tegn.";
+            return false;
+        }
+        if (price < minimumPrice || price > maximumPrice)
+        {
+            error = $"Prisen på {itemType.ToLowerInvariant()} skal være mellem {minimumPrice:N2} og {maximumPrice:N2} kr.";
+            return false;
+        }
+        if (decimal.Round(price, 2) != price)
+        {
+            error = $"Prisen på {itemType.ToLowerInvariant()} må højst have to decimaler.";
+            return false;
+        }
+
+        error = "";
+        return true;
     }
 
     private async Task ToggleBeverageVisibility(Beverage beverage)
