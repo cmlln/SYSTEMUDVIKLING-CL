@@ -331,7 +331,7 @@
             return;
         }
 
-        if (!TryValidateMenuItem("Snacken", foodBeingEdited.Name, foodBeingEdited.Description, foodBeingEdited.Price, 0.01m, 100000.00m, out string validationError))
+        if (!TryValidateMenuItem("Snacken", foodBeingEdited.Name, foodBeingEdited.Description, foodBeingEdited.Price, 10.00m, 500.00m, out string validationError))
         {
             editError = validationError;
             return;
